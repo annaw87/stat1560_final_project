@@ -5,7 +5,11 @@
 #' @param numeric value at which a trip is late (ex. > 300 sec)
 #' @param min_stops integer, minimum number of stops failing performance 
 #' criteria for which the route should be allocated buffer time (ex. 3 stops)
-
+#' 
+#' @return trip_summary dataframe containing integer of failed on-time
+#' performance station, boolean of whether buffer time should be added, 
+#' and PosixCT time of start and end time of the trip 
+#
 delays_carried_over <- function(data, early, late, min_stops) {
   trip_summary <- data %>%
     group_by(Date, Driver.ID, RunId, Route, Trip) %>%
