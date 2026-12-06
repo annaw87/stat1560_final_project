@@ -44,3 +44,20 @@ delays_carried_over <- function(data, early, late, min_stops) {
   return(trip_summary)
   
   }
+
+#' function 2: simulation to determine appropriate buffer times to add to trips
+#' 
+#' @param data dataframe, on-time performance data
+#' @param n_sims integer, number of simulations
+#' @param buffer_choices numeric vector, buffer times to test out
+#' @param early numeric, value at which a trip is too early
+#' @param late numeric, value at which a trip is late
+#' @return 
+
+
+
+
+
+
+
+
