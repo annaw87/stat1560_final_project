@@ -1,14 +1,14 @@
 #' function 1: how bus trip delays carry over 
 
-#' @param data dataframe, on-time RIPTA performance data
+#' @param data data frame, on-time RIPTA performance data
 #' @param  numeric value at which a trip is too early (ex. < -60 sec)
 #' @param numeric value at which a trip is late (ex. > 300 sec)
 #' @param min_stops integer, minimum number of stops failing performance 
 #' criteria for which the route should be allocated buffer time (ex. 3 stops)
 #' 
-#' @return trip_summary dataframe containing integer of failed on-time
+#' @return trip_summary data frame containing integer of failed on-time
 #' performance station, boolean of whether buffer time should be added, 
-#' and PosixCT time of start and end time of the trip 
+#' and POSIX.ct time of start and end time of the trip 
 #
 delays_carried_over <- function(data, early, late, min_stops) {
   trip_summary <- data %>%
