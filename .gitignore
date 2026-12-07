@@ -1,1 +1,6 @@
-
+.DS_Store
+/data/
+otp_simulated.csv
+otp_simulated_january.csv
+ridership_simulated.csv
+ridership_simulated_january.csv
