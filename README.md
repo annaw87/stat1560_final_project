@@ -1,4 +1,4 @@
-# STAT 1560 Final Project - RIPTA
+# STAT 1560 Final Project - RIPTA Delays and Buffer Time
 
 ## Research Question
 How do delays carry over between consecutive Rhode Island Public Transportation Authority (RIPTA) bus trips within the same run? How much additional buffer time between trips, and at what points in a run, would be needed to absorb these delays and improve on-time performance? 
