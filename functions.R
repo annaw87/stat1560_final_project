@@ -117,4 +117,20 @@ delay_hotspots <- function(intra_data) {
 #' @param buffer_choices numeric vector, buffer times to test out
 #' @param early numeric, value at which a trip is too early
 #' @param late numeric, value at which a trip is late
+#'
 #' @return 
+
+delays_sim <- function(data, n_sims, buffer_choices, sample_size, early, late) {
+  #use lapply to apply the function on each element of buffer_choices
+  test_results ← lapply(buffer_choices, function(buffer) {
+	#repeat the simulation n_sims times
+    simulations ← replicate(n_sims, {
+		#random selection of trips and their starting delays from the data
+		sampled_trips ← sample(
+			trip_summary$start_delay,
+      size = sample_size, 
+			replace = TRUE)
+		#subtract the buffer time from the sampled starting delay
+		adjusted_delay ← sampled_trips - buffer
+		#determine how many of these adjusted delay times would still fail
+		mean(adjusted_delay < early | adjusted_delay > late)})
