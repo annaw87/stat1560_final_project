@@ -141,14 +141,21 @@ intra_trip_delay <- function(data, early, late) {
 #We will use this information to determine at what points in a run additional buffer time would be most beneficial.
 delay_hotspots <- function(intra_data) {
   intra_data %>%
+    #group by route and stop
     group_by(Route, Stop.Sequence) %>%
     summarize(
+      #calculate average change in delay from previous to current stop
       mean_delay_gain = mean(delay_change_from_prev_stop, na.rm = TRUE),
+      #calculate average delay at each stop
       mean_delay = mean(Delay.Sec, na.rm = TRUE), 
+      #calculate proportion of stops that fail on-time threshold
       prop_fail = mean(fail, na.rm = TRUE), 
+      #count how many times the stop had the highest delay within an individual trip
+      #max_delay_stop is either TRUE (1) or FALSE (0)
       n_peak_here = sum(max_delay_stop, na.rm = TRUE),
       .groups = "drop"
     ) %>%
+    #sort from highest to lowest average gain in delays
     arrange(desc(mean_delay_gain))
   }
       
@@ -172,26 +179,41 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
   #keep trips that follow another trip in the same run
   eligible <- trip_summary %>%
     filter(!is.na(previous_trip_end_delay))
+  # identify starting delays of eligible trips
   start_delays <- eligible$start_delay
+  #for each additional buffer time being tested, repeat the simulation
 	results <- lapply(buffer_choices, function(buffer) {
+	  
+	  #repeat the simulation n_sims times for the buffer amount
 	  on_time_share <- replicate(n_sims, {
+	    
+	    #take random sample of starting delays
 	    sampled <- sample(
 	      start_delays,
 	      size = sample_size, 
 	      replace = TRUE)
-	    #subtract the buffer time from the sampled starting delay
+	    
+	    #subtract the additional buffer time from each sampled starting delay
+	    #a positive buffer would reduce the delay at start of trip
 	    adjusted <- sampled - buffer
-	    #determine share that are on time
+	    
+	    #determine share of sampled trips that are on time
 	    mean(adjusted >= early & adjusted <= late)
 	  })
-
+	  
+	  #summarize results for the buffer amount
 		data.frame(
+		  #record additional buffer time tested
 			buffer_sec = buffer,
+			#calculate average proportion of on-time starts
 			mean_on_time = mean(on_time_share), 
+			#calculate lower and upper bounds of 95% simulation interval
 			lower_95 = quantile(on_time_share, 0.025),
 			upper_95 = quantile(on_time_share, 0.975), 
+			#determine if the average on-time share meets the threshold
 			meets_threshold = mean(on_time_share) >= threshold
 			)
 		})
+	#combine results for all of the buffer times
 	bind_rows(results)
 }
