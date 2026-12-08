@@ -150,10 +150,10 @@ write.csv(sim_results, "results/buffer_simulation_results.csv", row.names = FALS
 buffers_that_work <- sim_results$buffer_sec[sim_results$meets_threshold]
 
 if (length(buffers_that_work) == 0) {
-  print("No tested buffer reaches the", threshold*100, "% on-time threshold")
+  cat("No tested buffer reaches the", threshold*100, "% on-time threshold\n")
 } else {
   recommended_buffer <- min(buffers_that_work) 
-  print("Smallest buffer that reaches the", threshold*100, "% threshold",
+  cat("Smallest buffer that reaches the", threshold*100, "% threshold\n",
         recommended_buffer, "seconds")
 }
 
