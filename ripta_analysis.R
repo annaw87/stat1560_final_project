@@ -128,4 +128,4 @@ p2 <- hotspots %>%
        subtitle = "Blue Dashed Line - RIPTA's Late Cutoff (300 Sec)",
        x = "Stop Position in Trip", y = "Average Delay (Sec)")
 
-ggsave("intra_trip_delay.png", p2)
+ggsave("results/intra_trip_delay.png", p2)
