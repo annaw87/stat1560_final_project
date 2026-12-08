@@ -20,7 +20,7 @@ early <- -60
 late <- 300
 min_stops <- 3
 
-#2. FUNCTION 1 (delays_carried_over)
+#2. delays_carried_over function
 
 #determine if delays carry over between consecutive trips
 trip_summary <- delays_carried_over(otp, early = early, late = late, min_stops = min_stops)
@@ -100,7 +100,7 @@ p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) +
 
 ggsave("results/carryover_scatter.png", p1)
 
-#3. FUNCTION 1.5 (intra_trip_delay)
+#3. intra_trip_delay function
 
 intra <- intra_trip_delay(otp, early = early, late = late)
 hotspots <- delay_hotspots(intra)
@@ -128,4 +128,4 @@ p2 <- hotspots %>%
        subtitle = "Blue Dashed Line - RIPTA's Late Cutoff (300 Sec)",
        x = "Stop Position in Trip", y = "Average Delay (Sec)")
 
-ggsave("intra_trip_delay.png", p2)
+ggsave("results/intra_trip_delay.png", p2)

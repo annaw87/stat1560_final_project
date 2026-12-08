@@ -1,14 +1,21 @@
 library(dplyr)
 
-#' function 1: delays carried over by consecutive trips in a run
-
-#' @param data data frame, on-time RIPTA performance data
+#' Delays carried over by consecutive trips in a run
+#' 
+#' @description summarizes every RIPTA bus trip and compares each trip with the previous trip in the
+#' same run to determine if a delay carries over across the layover. runs are identified by data, driver ID,
+#' run ID, and route
+#' 
+#' @param data data frame, on-time RIPTA performance data (one row per stop)
 #' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
-#' @param late, numeric, delay (sec) above which an arrival is too late (ex. 300)
+#' @param late numeric, delay (sec) above which an arrival is too late (ex. 300)
 #' @param min_stops integer, minimum number of early/late stops in a trip for it to be
 #' flagged for added buffer time (ex. 3)
 #' 
-#' @return one row per trip, ordered in chronological order within each run
+#' @return data frame with one row per trip, ordered in chronological order within each run. each row contains info on
+#' start/end delay, delay growth over trip, number of early/late stops, whether buffer should be added, 
+#' trip start/end times, prev trip's end delay, next trip's start delay, change in delay over layover, scheduled
+#' layover, how much delay is absorbed, and if lateness carried over
 
 delays_carried_over <- function(data, early, late, min_stops) {
 
@@ -72,13 +79,17 @@ delays_carried_over <- function(data, early, late, min_stops) {
   trip_summary
   }
 
-#' function 1.5: where within a trip do delays build up? (intra-trip delay)
+#' Delay at each stop within a trip (intra-trip delay)
 #'
-#' @param data dataframe, on-time performance data
-#' @param early numeric, RIPTA on-time threshold
-#' @param late numeric, RIPTA on-time threshold
+#' @description for every stop, determine how much delay was gained or recovered since the previous stop
+#' in same trip. determine whether the arrival was not on time and which stop is most delayed.
+#' 
+#' @param data dataframe, on-time RIPTA performance data (one row per stop)
+#' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
+#' @param late numeric, delay (sec) above which an arrival is too late (ex. 300)
 #'
-#' @return one row per stop, with delay growth from stop to stop, and info on the stop for which the delay is highest
+#' @return data frame, one row per stop, with delay growth from stop to stop (positive means 
+#' delay gained and negative means delay recovered) and info on the stop for which the delay is highest
 
 intra_trip_delay <- function(data, early, late) {
   data %>%
@@ -93,6 +104,15 @@ intra_trip_delay <- function(data, early, late) {
      ) %>%
     ungroup()
   }
+
+#' Stop positions where the delay builds up the most
+#' 
+#' @description average the stop-level results across all trips to show (for each route and stop position) 
+#' typical gains in delay, how late buses are, and how often arrivals are early/late
+#' @param intra_data data frame, output of intra_trip_delay()
+#' 
+#' @return data frame, one row per route and stop position, with mean_delay_gain, mean_delay, 
+#' prop_fail, and n_peak_here
 
 #Summarize: on average, which stops gain the most delay? 
 #We will use this information to determine at what points in a run additional buffer time would be most beneficial.
@@ -109,17 +129,21 @@ delay_hotspots <- function(intra_data) {
     arrange(desc(mean_delay_gain))
   }
       
-#' function 2: simulation to determine appropriate buffer times to add to trips
+#' Simulation to determine appropriate buffer times to add to trips
 #' 
+#' @description for each tested buffer time, draw random samples of trip starting delays, 
+#' subtract the buffer, and determine what share of trips would start on-time.
+#'
 #' @param trip_summary output of delays_carried_over()
 #' @param n_sims integer, number of simulations per buffer amount
 #' @param buffer_choices numeric vector, additional buffer times to test out (sec)
 #' @param sample_size integer, number of trips sampled for each simulation
-#' @param early numeric, RIPTA on-time threshold
-#' @param late numeric, RIPTA on-time threshold
-#' @param threshold numeric, share of on-time trip starts (ex. 0.75)
+#' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
+#' @param late numeric, delay (sec) above which an arrival is too late (ex. 300)
+#' @param threshold numeric, required share of on-time trip starts (ex. 0.75)
 #'
-#' @return data frame with one row per buffer containing mean on-time share and if meets the threshold
+#' @return data frame with one row per buffer containing buffer_sec, mean_on_time, lower_95, 
+#' upper_95, and meets_threshold
 
 delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early, late, threshold) {
   #keep trips that follow another trip in the same run
@@ -134,8 +158,8 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	      replace = TRUE)
 	    #subtract the buffer time from the sampled starting delay
 	    adjusted <- sampled - buffer
-	    #determine how many of these adjusted delay times would still fail
-	    mean(adjusted >= early | adjusted <= late)
+	    #determine share that are on time
+	    mean(adjusted >= early & adjusted <= late)
 	  })
 
 		data.frame(
