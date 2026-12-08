@@ -1,6 +1,6 @@
 "Description","Value"
 "Total Trips Analyzed","337153"
-"Trips Flagged For Additional Buffer (>= 3 early/late stops)","129526 ( 38.4 %)"
+"Trips Flagged For Additional Buffer (>= 3 early/late stops)","77683 ( 23 %)"
 "Trips That Follow Another Trip in Same Run","287116"
 "Of These, Trips That Began Late After a Previous Late Trip","7.2 %"
 "Median Scheduled Layover (Sec)","1020"
