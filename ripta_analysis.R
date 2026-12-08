@@ -32,7 +32,7 @@ following <- trip_summary %>%
 carryover_summary <- tibble(
   Description = c(
     "Total Trips Analyzed",
-    paste("Trips Flagged For Additional Buffer (>=", min_stops, "early/late stops"),
+    paste("Trips Flagged For Additional Buffer (>=", min_stops, "early/late stops)"),
     "Trips That Follow Another Trip in Same Run",
     "Of These, Trips That Began Late After a Previous Late Trip", 
     "Median Scheduled Layover (Sec)",
@@ -89,7 +89,7 @@ print(check_buffer)
 
 #create plot to show delay at end of one trip compared to start of the next trip
 p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) + 
-  geom_point(alpha = 0.3) + 
+  geom_point(alpha = 0.1) + 
   #line to show if there is no change across the layover
   geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
   geom_hline(yintercept = late, color = "lightblue") + 
