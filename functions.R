@@ -112,25 +112,40 @@ delay_hotspots <- function(intra_data) {
       
 #' function 2: simulation to determine appropriate buffer times to add to trips
 #' 
-#' @param data dataframe, on-time performance data
-#' @param n_sims integer, number of simulations
-#' @param buffer_choices numeric vector, buffer times to test out
-#' @param early numeric, value at which a trip is too early
-#' @param late numeric, value at which a trip is late
+#' @param trip_summary output of delays_carried_over()
+#' @param n_sims integer, number of simulations per buffer amount
+#' @param buffer_choices numeric vector, additional buffer times to test out (sec)
+#' @param sample_size integer, number of trips sampled for each simulation
+#' @param early numeric, RIPTA on-time threshold
+#' @param late numeric, RIPTA on-time threshold
+#' @param threshold numeric, share of on-time trip starts (ex. 0.75)
 #'
-#' @return 
+#' @return dataframe with one row per buffer containing mean on-time share and if meets the threshold
 
-delays_sim <- function(data, n_sims, buffer_choices, sample_size, early, late) {
-  #use lapply to apply the function on each element of buffer_choices
-  test_results ← lapply(buffer_choices, function(buffer) {
-	#repeat the simulation n_sims times
-    simulations ← replicate(n_sims, {
-		#random selection of trips and their starting delays from the data
-		sampled_trips ← sample(
-			trip_summary$start_delay,
+delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early, late, threshold) {
+  	#keep trips that follow another trip in the same run
+	eligible <- trip_summary %>%
+	filter(!is.na(previous_trip_end_delay))
+	start_delays <- eligible$start_delay
+	results <- lapply(buffer_choices, function(buffer) {
+		on_time_share <- replicate(n_sims, {
+		sampled ← sample(
+			start_delays,
 			size = sample_size, 
 			replace = TRUE)
 		#subtract the buffer time from the sampled starting delay
-		adjusted_delay ← sampled_trips - buffer
+		adjusted ← sampled - buffer
 		#determine how many of these adjusted delay times would still fail
-		mean(adjusted_delay < early | adjusted_delay > late)})
+		mean(adjusted >= early | adjusted <= late)
+		})
+
+		data.frame(
+			buffer_sec = buffer,
+			mean_on_time = mean(on_time_share), 
+			lower_95 = quantile(on_time_share, 0.025),
+			upper_95 = quantile(on_time_share, 0.975), 
+			meets_threshold = mean(on_time_share) >= threshold
+			)
+		})
+
+	bind_rows(results)
