@@ -20,16 +20,16 @@ delays_carried_over <- function(data, early, late, min_stops) {
     summarize(
       
       # identify delay at the first stop and last stop of the trip
-      start_delay = first(Delay.Sec)
-      end_delay = last(Delay.Sec)
+      start_delay = first(Delay.Sec),
+      end_delay = last(Delay.Sec),
       
       # determine how much delay grew or shrank over the trip
-      trip_delay_growth = end_delay - start_delay
+      trip_delay_growth = end_delay - start_delay,
       
       # sum number of stops that do not meet on-time threshold based on 
       # early and late parameters 
       # hannah: should we separate early and late? 
-      n_fail = sum(Delay.Sec < early | Delay.Sec > late, na.rm = TRUE)
+      n_fail = sum(Delay.Sec < early | Delay.Sec > late, na.rm = TRUE),
       
       # determine whether or not additional buffer time should be added
       allocate_buffer_time = ifelse(n_fail >=  min_stops, 
@@ -37,8 +37,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
                                     "NO"),
       
       #record the start and end times of the individual trip
-      trip_start = first(Scheduled.Time)
-      trip_end = last(Scheduled.Time)
+      trip_start = first(Scheduled.Time),
+      trip_end = last(Scheduled.Time),
       .groups = "drop"
     ) 
   
@@ -53,12 +53,12 @@ delays_carried_over <- function(data, early, late, min_stops) {
     group_by(Date, Driver.ID, Run.ID, Route) %>%
     mutate(
       #determine previous trip's ending delay and next trip's starting delay
-      previous_trip_end_delay = lag(end_delay)
-      next_trip_start_delay = lead(start_delay)
+      previous_trip_end_delay = lag(end_delay),
+      next_trip_start_delay = lead(start_delay),
       #determine change in the delay across the layover (if negative, then the delay recovered)
-      delay_change_at_start = start_delay - previous_trip_end_delay
+      delay_change_at_start = start_delay - previous_trip_end_delay,
       # scheduled layover (in seconds) between previous trip's end and this trip's start
-      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs"))
+      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs")),
       # determine share of the previous trip's late delay absorbed by the layover
       delay_absorbed = ifelse(previous_trip_end_delay > 0,
                               pmin(previous_trip_end_delay - start_delay,
@@ -87,8 +87,8 @@ intra_trip_delay <- function(data, early, late) {
     group_by(Date, Driver.ID, Run.ID, Route, Trip) %>%
     mutate( 
       #delay change since the previous stop (delay gained would be positive; delay recovered would be negative)
-      delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec)
-      fail = Delay.Sec < early | Delay.Sec > late
+      delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec),
+      fail = (Delay.Sec < early | Delay.Sec > late),
       #determine the stop at which the trip is delayed most
       max_delay_stop = row_number() == which.max(Delay.Sec)
      ) %>%
@@ -120,24 +120,24 @@ delay_hotspots <- function(intra_data) {
 #' @param late numeric, RIPTA on-time threshold
 #' @param threshold numeric, share of on-time trip starts (ex. 0.75)
 #'
-#' @return dataframe with one row per buffer containing mean on-time share and if meets the threshold
+#' @return data frame with one row per buffer containing mean on-time share and if meets the threshold
 
 delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early, late, threshold) {
-  	#keep trips that follow another trip in the same run
-	eligible <- trip_summary %>%
-	filter(!is.na(previous_trip_end_delay))
-	start_delays <- eligible$start_delay
+  #keep trips that follow another trip in the same run
+  eligible <- trip_summary %>%
+    filter(!is.na(previous_trip_end_delay))
+  start_delays <- eligible$start_delay
 	results <- lapply(buffer_choices, function(buffer) {
-		on_time_share <- replicate(n_sims, {
-		sampled ← sample(
-			start_delays,
-			size = sample_size, 
-			replace = TRUE)
-		#subtract the buffer time from the sampled starting delay
-		adjusted ← sampled - buffer
-		#determine how many of these adjusted delay times would still fail
-		mean(adjusted >= early | adjusted <= late)
-		})
+	  on_time_share <- replicate(n_sims, {
+	    sampled <- sample(
+	      start_delays,
+	      size = sample_size, 
+	      replace = TRUE)
+	    #subtract the buffer time from the sampled starting delay
+	    adjusted <- sampled - buffer
+	    #determine how many of these adjusted delay times would still fail
+	    mean(adjusted >= early | adjusted <= late)
+	  })
 
 		data.frame(
 			buffer_sec = buffer,
@@ -147,5 +147,5 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 			meets_threshold = mean(on_time_share) >= threshold
 			)
 		})
-
 	bind_rows(results)
+}
