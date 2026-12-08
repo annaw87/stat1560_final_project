@@ -1,1 +1,101 @@
+#RIPTA Run Analysis
 
+library(dplyr)
+library(ggplot2)
+
+source("functions.R")
+set.seed(1560)
+
+#1. LOAD DATA
+otp <- read.csv("data/otp_simulated.csv", stringsAsFactors = FALSE)
+
+#cleaning
+otp <- otp %>% 
+  mutate(Scheduled.Time = as.POSIXct(Scheduled.Time, tz = "America/New_York"),
+         Actual.Arrival.Time = as.POSIXct(Actual.Arrival.Time, tz = "America/New_York"))%>%
+  filter(!is.na(Delay.Sec))
+
+#assign early/late values, min_stops
+early <- -60
+late <- 300
+min_stops <- 3
+
+#2. FUNCTION 1 (delays_carried_over)
+
+#determine if delays carry over between consecutive trips
+trip_summary <- delays_carried_over(otp, early = early, late = late, min_stops = min_stops)
+
+#only keep trips that follow another trip in the same run
+following <- trip_summary %>%
+  filter(!is.na(previous_trip_end_delay))
+
+carryover_summary <- tibble(
+  Description = c(
+    "Total Trips Analyzed",
+    paste("Trips Flagged For Additional Buffer (>=", min_stops, "early/late stops"),
+    "Trips That Follow Another Trip in Same Run",
+    "Of These, Trips That Began Late After a Previous Late Trip", 
+    "Median Scheduled Layover (Sec)",
+    "Median Change in Delay Across the Layover (Sec)"
+    ),
+  Value = c(
+    #count number of trips
+    nrow(trip_summary), 
+    #sum of how many trips are flagged
+    paste(sum(trip_summary$allocate_buffer_time == "YES"),
+          #trips flagged turned into a percentage
+          "(", round(100 * mean(trip_summary$allocate_buffer_time == "YES"),1),"%)"),
+    #count how many trips follow another trip
+    nrow(following), 
+    #determine share of trips where previous trip ended late and this one started late
+    #convert to a percentage
+    paste(round(100 * mean(following$carried_over, na.rm = TRUE),1),"%"),
+    #determine median scheduled layover (in sec, rounded)
+    round(median(following$buffer_scheduled, na.rm = TRUE)), 
+    #determine median change in delay across layover (- means layover recovers delay)
+    round(median(following$delay_change_at_start, na.rm = TRUE))
+  )
+)
+
+print(carryover_summary)
+write.csv(carryover_summary, "results/carryover_summary.csv", row.names = FALSE)
+
+#determine if a longer scheduled layover would help a late bus recover
+
+#only keep trips where there was a delay with the previous trip
+late_previous <- following %>%
+  filter(previous_trip_end_delay > 0)
+
+#group the layovers by their scheduled length
+late_previous <- late_previous %>%
+  mutate(layover_length = case_when(
+    buffer_scheduled <= 120 ~ "0-120 sec",
+    buffer_scheduled <= 300 ~ "121-300 sec",
+    buffer_scheduled <= 600 ~ "301-600 sec",
+    TRUE ~ "Over 600 sec"
+  ))
+
+#for each layover grouping, determine number of trips, how much delay was recovered,
+#and how frequently lateness carried into next trip
+check_buffer <- late_previous %>%
+  group_by(layover_length) %>%
+  summarize(
+    n_trips = n(),
+    avg_share_delay_absorbed = round(mean(delay_absorbed, na.rm = TRUE), 2),
+    share_carried_over = round(mean(carried_over, na.rm = TRUE), 2),
+    .groups = "drop"
+  )
+print(check_buffer)
+
+#create plot to show delay at end of one trip compared to start of the next trip
+p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) + 
+  geom_point(alpha = 0.3) + 
+  #line to show if there is no change across the layover
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_hline(yintercept = late, color = "lightblue") + 
+  labs(title = "Delay at End of Previous Trip vs. Start of Next Trip",
+       subtitle = "Dashed Line - No Delay Recovered, Blue Line - Late Cutoff (300 sec)",
+       x = "Previous Trip End Delay (Sec)",
+       y = "Next Trip Start Delay (Sec)")
+
+ggsave("results/carryover_scatter.png", p1)
