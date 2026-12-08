@@ -14,9 +14,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
 
   #1. Summarize individual trip
   trip_summary <- data %>%
-    mutate(Scheduled.Time = as.POSIXct(Scheduled.Time, tz = "America/New York")) %>%
-    arrange(Date, Driver.ID, Run.ID, Route, Trip, Stop.Sequence) %>%
-    group_by(Date, Driver.ID, Run.ID, Route, Trip) %>%
+    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+    group_by(Date, Driver.ID, RunId, Route, Trip) %>%
     summarize(
       
       # identify delay at the first stop and last stop of the trip
@@ -49,8 +48,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
   #2. Compare consecutive trips in the same run
   #Note: do not group by trip, since we want to look at different trips on the same run.
   trip_summary <- trip_summary %>%
-    arrange(Date, Driver.ID, Run.ID, Route, trip_start) %>%
-    group_by(Date, Driver.ID, Run.ID, Route) %>%
+    arrange(Date, Driver.ID, RunId, Route, trip_start) %>%
+    group_by(Date, Driver.ID, RunId, Route) %>%
     mutate(
       #determine previous trip's ending delay and next trip's starting delay
       previous_trip_end_delay = lag(end_delay),
@@ -83,8 +82,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
 
 intra_trip_delay <- function(data, early, late) {
   data %>%
-    arrange(Date, Driver.ID, Run.ID, Route, Trip, Stop.Sequence) %>%
-    group_by(Date, Driver.ID, Run.ID, Route, Trip) %>%
+    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+    group_by(Date, Driver.ID, RunId, Route, Trip) %>%
     mutate( 
       #delay change since the previous stop (delay gained would be positive; delay recovered would be negative)
       delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec),
