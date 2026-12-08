@@ -20,16 +20,16 @@ delays_carried_over <- function(data, early, late, min_stops) {
     summarize(
       
       # identify delay at the first stop and last stop of the trip
-      start_delay = first(Delay.Sec), 
-      end_delay = last(Delay.Sec),
+      start_delay = first(Delay.Sec)
+      end_delay = last(Delay.Sec)
       
       # determine how much delay grew or shrank over the trip
-      trip_delay_growth = end_delay - start_delay,
+      trip_delay_growth = end_delay - start_delay
       
       # sum number of stops that do not meet on-time threshold based on 
       # early and late parameters 
       # hannah: should we separate early and late? 
-      n_fail = sum(Delay.Sec < early | Delay.Sec > late, na.rm = TRUE),
+      n_fail = sum(Delay.Sec < early | Delay.Sec > late, na.rm = TRUE)
       
       # determine whether or not additional buffer time should be added
       allocate_buffer_time = ifelse(n_fail >=  min_stops, 
@@ -37,8 +37,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
                                     "NO"),
       
       #record the start and end times of the individual trip
-      trip_start = first(Scheduled.Time),
-      trip_end = last(Scheduled.Time),
+      trip_start = first(Scheduled.Time)
+      trip_end = last(Scheduled.Time)
       .groups = "drop"
     ) 
   
@@ -53,12 +53,12 @@ delays_carried_over <- function(data, early, late, min_stops) {
     group_by(Date, Driver.ID, Run.ID, Route) %>%
     mutate(
       #determine previous trip's ending delay and next trip's starting delay
-      previous_trip_end_delay = lag(end_delay),
-      next_trip_start_delay = lead(start_delay),
+      previous_trip_end_delay = lag(end_delay)
+      next_trip_start_delay = lead(start_delay)
       #determine change in the delay across the layover (if negative, then the delay recovered)
-      delay_change_at_start = start_delay - previous_trip_end_delay,
+      delay_change_at_start = start_delay - previous_trip_end_delay
       # scheduled layover (in seconds) between previous trip's end and this trip's start
-      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs")),
+      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs"))
       # determine share of the previous trip's late delay absorbed by the layover
       delay_absorbed = ifelse(previous_trip_end_delay > 0,
                               pmin(previous_trip_end_delay - start_delay,
@@ -73,6 +73,43 @@ delays_carried_over <- function(data, early, late, min_stops) {
   trip_summary
   }
 
+#' function 1.5: where within a trip do delays build up? (intra-trip delay)
+#'
+#' @param data dataframe, on-time performance data
+#' @param early numeric, RIPTA on-time threshold
+#' @param late numeric, RIPTA on-time threshold
+#'
+#' @return one row per stop, with delay growth from stop to stop, and info on the stop for which the delay is highest
+
+intra_trip_delay <- function(data, early, late) {
+  data %>%
+    arrange(Date, Driver.ID, Run.ID, Route, Trip, Stop.Sequence) %>%
+    group_by(Date, Driver.ID, Run.ID, Route, Trip) %>%
+    mutate( 
+      #delay change since the previous stop (delay gained would be positive; delay recovered would be negative)
+      delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec)
+      fail = Delay.Sec < early | Delay.Sec > late
+      #determine the stop at which the trip is delayed most
+      max_delay_stop = row_number() == which.max(Delay.Sec)
+     ) %>%
+    ungroup()
+  }
+
+#Summarize: on average, which stops gain the most delay? 
+#We will use this information to determine at what points in a run additional buffer time would be most beneficial.
+delay_hotspots <- function(intra_data) {
+  intra_data %>%
+    group_by(Route, Stop.Sequence) %>%
+    summarize(
+      mean_delay_gain = mean(delay_change_from_prev_stop, na.rm = TRUE),
+      mean_delay = mean(Delay.Sec, na.rm = TRUE), 
+      prop_fail = mean(fail, na.rm = TRUE), 
+      n_peak_here = sum(max_delay_stop, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(mean_delay_gain))
+  }
+      
 #' function 2: simulation to determine appropriate buffer times to add to trips
 #' 
 #' @param data dataframe, on-time performance data
