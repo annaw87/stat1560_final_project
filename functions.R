@@ -128,7 +128,7 @@ delays_sim <- function(data, n_sims, buffer_choices, sample_size, early, late) {
 		#random selection of trips and their starting delays from the data
 		sampled_trips ← sample(
 			trip_summary$start_delay,
-      size = sample_size, 
+			size = sample_size, 
 			replace = TRUE)
 		#subtract the buffer time from the sampled starting delay
 		adjusted_delay ← sampled_trips - buffer
