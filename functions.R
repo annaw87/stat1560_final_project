@@ -1,48 +1,76 @@
-#' function 1: how bus trip delays carry over 
+library(dplyr)
+
+#' function 1: delays carried over by consecutive trips in a run
 
 #' @param data data frame, on-time RIPTA performance data
-#' @param  numeric value at which a trip is too early (ex. < -60 sec)
-#' @param numeric value at which a trip is late (ex. > 300 sec)
-#' @param min_stops integer, minimum number of stops failing performance 
-#' criteria for which the route should be allocated buffer time (ex. 3 stops)
+#' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
+#' @param late, numeric, delay (sec) above which an arrival is too late (ex. 300)
+#' @param min_stops integer, minimum number of early/late stops in a trip for it to be
+#' flagged for added buffer time (ex. 3)
 #' 
-#' @return trip_summary data frame containing integer of failed on-time
-#' performance station, boolean of whether buffer time should be added, 
-#' and POSIX.ct time of start and end time of the trip 
-#
+#' @return one row per trip, ordered in chronological order within each run
+
 delays_carried_over <- function(data, early, late, min_stops) {
+
+  #1. Summarize individual trip
   trip_summary <- data %>%
-    group_by(Date, Driver.ID, RunId, Route, Trip) %>%
+    mutate(Scheduled.Time = as.POSIXct(Scheduled.Time, tz = "America/New York")) %>%
+    arrange(Date, Driver.ID, Run.ID, Route, Trip, Stop.Sequence) %>%
+    group_by(Date, Driver.ID, Run.ID, Route, Trip) %>%
     summarize(
       
-      # identify delay at the beginning and end of single trip
+      # identify delay at the first stop and last stop of the trip
       start_delay = first(Delay.Sec), 
       end_delay = last(Delay.Sec),
       
-      # determine how delay at beginning of trip compares to delay at end of 
-      # single trip
+      # determine how much delay grew or shrank over the trip
       trip_delay_growth = end_delay - start_delay,
       
       # sum number of stops that do not meet on-time threshold based on 
       # early and late parameters 
       # hannah: should we separate early and late? 
-      n_fail = sum(Delay.Sec < early | Delay.Sec > late),
+      n_fail = sum(Delay.Sec < early | Delay.Sec > late, na.rm = TRUE),
       
       # determine whether or not additional buffer time should be added
       allocate_buffer_time = ifelse(n_fail >=  min_stops, 
-                                    Yes, 
-                                    No),
+                                    "YES", 
+                                    "NO"),
       
       #record the start and end times of the individual trip
-      trip_start = first(as.POSIXct(Scheduled.Time)),
-      trip_end = last(as.POSIXct(Scheduled.Time)),
-      ungroup) 
+      trip_start = first(Scheduled.Time),
+      trip_end = last(Scheduled.Time),
+      .groups = "drop"
+    ) 
   
   # hannah: return a dataframe with the number of failed on-time performance 
   # points, boolean value for whether to allocate buffer time, and the start and
   # end time of the trip
-  return(trip_summary)
-  
+
+  #2. Compare consecutive trips in the same run
+  #Note: do not group by trip, since we want to look at different trips on the same run.
+  trip_summary <- trip_summary %>%
+    arrange(Date, Driver.ID, Run.ID, Route, trip_start) %>%
+    group_by(Date, Driver.ID, Run.ID, Route) %>%
+    mutate(
+      #determine previous trip's ending delay and next trip's starting delay
+      previous_trip_end_delay = lag(end_delay),
+      next_trip_start_delay = lead(start_delay),
+      #determine change in the delay across the layover (if negative, then the delay recovered)
+      delay_change_at_start = start_delay - previous_trip_end_delay,
+      # scheduled layover (in seconds) between previous trip's end and this trip's start
+      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs")),
+      # determine share of the previous trip's late delay absorbed by the layover
+      delay_absorbed = ifelse(previous_trip_end_delay > 0,
+                              pmin(previous_trip_end_delay - start_delay,
+                                   previous_trip_end_delay) /
+                                previous_trip_end_delay,
+                              NA),
+      # does lateness carry over into this trip?
+      carried_over = previous_trip_end_delay > late & start_delay > late
+    ) %>%
+    ungroup()
+
+  trip_summary
   }
 
 #' function 2: simulation to determine appropriate buffer times to add to trips
@@ -53,11 +81,3 @@ delays_carried_over <- function(data, early, late, min_stops) {
 #' @param early numeric, value at which a trip is too early
 #' @param late numeric, value at which a trip is late
 #' @return 
-
-
-
-
-
-
-
-
