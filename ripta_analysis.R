@@ -99,3 +99,33 @@ p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) +
        y = "Next Trip Start Delay (Sec)")
 
 ggsave("results/carryover_scatter.png", p1)
+
+#3. FUNCTION 1.5 (intra_trip_delay)
+
+intra <- intra_trip_delay(otp, early = early, late = late)
+hotspots <- delay_hotspots(intra)
+
+#want to determine at which stops delays build up the most
+#find the top 10 stops
+top_hotspots <- hotspots %>%
+  arrange(desc(mean_delay_gain)) %>%
+  slice_head(n = 10) %>%
+  mutate(avg_delay_gained_sec = round(mean_delay_gain), 
+         avg_delay_sec = round(mean_delay), 
+         share_early_or_late = round(prop_fail, 2)) %>%
+  select(Route, Stop.Sequence, avg_delay_gained_sec, avg_delay_sec, share_early_or_late)
+  
+print("Top 10 Stops Where Delay Builds Up The Most")
+write.csv(top_hotspots, "results/top_hotspots.csv", row.names = FALSE)
+
+p2 <- hotspots %>%
+  ggplot(aes(x = Stop.Sequence, y = mean_delay)) + 
+  geom_line() + 
+  #late cutoff
+  geom_hline(yintercept = late, color = "blue", linetype = "dashed") +
+  facet_wrap(~ Route) +
+  labs(title = "Average Delay By Stop Position Within a Trip",
+       subtitle = "Blue Dashed Line - RIPTA's Late Cutoff (300 Sec)",
+       x = "Stop Position in Trip", y = "Average Delay (Sec)")
+
+ggsave("intra_trip_delay.png", p2)
