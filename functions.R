@@ -134,8 +134,8 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	      replace = TRUE)
 	    #subtract the buffer time from the sampled starting delay
 	    adjusted <- sampled - buffer
-	    #determine how many of these adjusted delay times would still fail
-	    mean(adjusted >= early | adjusted <= late)
+	    #determine share that are on time
+	    mean(adjusted >= early & adjusted <= late)
 	  })
 
 		data.frame(
