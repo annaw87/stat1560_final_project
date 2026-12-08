@@ -195,7 +195,11 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	    
 	    #subtract the additional buffer time from each sampled starting delay
 	    #a positive buffer would reduce the delay at start of trip
-	    adjusted <- sampled - buffer
+	    #extra buffer time removes lateness, but should not make a late trip start too early
+	      #sampled - buffer is delay after additional buffer
+	      #pmin(sampled,0) is the floor for each trip (0 if trip late)
+	      #take maximum value of the two (ensures that a late trip falls to at most 0)
+	    adjusted <- pmax(sampled - buffer, pmin(sampled,0))
 	    
 	    #determine share of sampled trips that are on time
 	    mean(adjusted >= early & adjusted <= late)
