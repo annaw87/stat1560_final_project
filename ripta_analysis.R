@@ -25,6 +25,8 @@ min_stops <- 3
 #determine if delays carry over between consecutive trips
 trip_summary <- delays_carried_over(otp, early = early, late = late, min_stops = min_stops)
 
+write.csv(trip_summary, "results/trip_summary.csv", row.names = FALSE)
+
 #only keep trips that follow another trip in the same run
 following <- trip_summary %>%
   filter(!is.na(previous_trip_end_delay))
@@ -105,6 +107,8 @@ ggsave("results/carryover_scatter.png", p1)
 intra <- intra_trip_delay(otp, early = early, late = late)
 hotspots <- delay_hotspots(intra)
 
+write.csv(hotspots, "results/delay_hotspots.csv", row.names = FALSE)
+
 #want to determine at which stops delays build up the most
 #find the top 10 stops
 top_hotspots <- hotspots %>%
@@ -115,7 +119,6 @@ top_hotspots <- hotspots %>%
          share_early_or_late = round(prop_fail, 2)) %>%
   select(Route, Stop.Sequence, avg_delay_gained_sec, avg_delay_sec, share_early_or_late)
   
-print("Top 10 Stops Where Delay Builds Up The Most")
 write.csv(top_hotspots, "results/top_hotspots.csv", row.names = FALSE)
 
 p2 <- hotspots %>%
@@ -129,3 +132,38 @@ p2 <- hotspots %>%
        x = "Stop Position in Trip", y = "Average Delay (Sec)")
 
 ggsave("results/intra_trip_delay.png", p2)
+
+#4. delays_sim function
+
+threshold <- 0.75
+
+sim_results <- delays_sim(trip_summary, 
+                          n_sims = 1000,
+                          buffer_choices = seq(0, 600, by = 60),
+                          sample_size = 1000,
+                          early = early, 
+                          late = late, 
+                          threshold = threshold)
+
+write.csv(sim_results, "results/buffer_simulation_results.csv", row.names = FALSE)
+
+buffers_that_work <- sim_results$buffer_sec[sim_results$meets_threshold]
+
+if (length(buffers_that_work) == 0) {
+  print("No tested buffer reaches the", threshold*100, "% on-time threshold")
+} else {
+  recommended_buffer <- min(buffers_that_work) 
+  print("Smallest buffer that reaches the", threshold*100, "% threshold",
+        recommended_buffer, "seconds")
+}
+
+p3 <- ggplot(sim_results, aes(x = buffer_sec, y = mean_on_time)) +
+  geom_ribbon(aes(ymin = lower_95, ymax = upper_95), alpha = 0.2) + 
+  geom_line() +
+  geom_hline(yintercept = threshold, linetype = "dashed", color = "blue") +
+  labs(title = "On-Time Share of Trip Starts vs. Additional Buffer Time",
+       subtitle = "Dashed Line - Required On-Time Share",
+       x = "Additional Buffer Time (in Seconds)",
+       y = "Share of Trips That Start On Time")
+
+ggsave("results/buffer_simulation.png", p3)
