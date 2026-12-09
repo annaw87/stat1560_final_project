@@ -11,8 +11,10 @@ otp <- read.csv("data/otp_simulated.csv", stringsAsFactors = FALSE)
 
 #cleaning
 otp <- otp %>% 
+  #convert scheduled and arrival times into date-time objects
   mutate(Scheduled.Time = as.POSIXct(Scheduled.Time, tz = "America/New_York"),
          Actual.Arrival.Time = as.POSIXct(Actual.Arrival.Time, tz = "America/New_York"))%>%
+  #only keep observations with delays
   filter(!is.na(Delay.Sec))
 
 #assign early/late values, min_stops
@@ -104,18 +106,25 @@ ggsave("results/carryover_scatter.png", p1)
 
 #3. intra_trip_delay function
 
+#want to determine how delays change between stops within each trip
 intra <- intra_trip_delay(otp, early = early, late = late)
+#take the output from intra_trip_delay() and run the delay_hotspots function
+  #returns data frame with one row per route and stop position, with mean_delay_gain, 
+  #mean_delay, prop_fail, and n_peak_here
 hotspots <- delay_hotspots(intra)
 
 write.csv(hotspots, "results/delay_hotspots.csv", row.names = FALSE)
 
 #want to determine at which stops delays build up the most
-#find the top 10 stops
+#find the top 10 route-stop combinations
 top_hotspots <- hotspots %>%
+  #sort from largest delay gain to smallest
   arrange(desc(mean_delay_gain)) %>%
-  slice_head(n = 10) %>%
+  #select top 10 rows
+  head(n = 10) %>%
   mutate(avg_delay_gained_sec = round(mean_delay_gain), 
          avg_delay_sec = round(mean_delay), 
+         #round to 2 decimal places
          share_early_or_late = round(prop_fail, 2)) %>%
   select(Route, Stop.Sequence, avg_delay_gained_sec, avg_delay_sec, share_early_or_late)
   
@@ -126,6 +135,7 @@ p2 <- hotspots %>%
   geom_line() + 
   #late cutoff
   geom_hline(yintercept = late, color = "blue", linetype = "dashed") +
+  #create a separate graph for each route
   facet_wrap(~ Route) +
   labs(title = "Average Delay By Stop Position Within a Trip",
        subtitle = "Blue Dashed Line - RIPTA's Late Cutoff (300 Sec)",
@@ -135,11 +145,14 @@ ggsave("results/intra_trip_delay.png", p2)
 
 #4. delays_sim function
 
+#establish required share of on-time trip starts
 threshold <- 0.75
 
 sim_results <- delays_sim(trip_summary, 
                           n_sims = 1000,
+                          #test these buffer amounts
                           buffer_choices = seq(0, 600, by = 60),
+                          #randomly sample this many trip starting delays
                           sample_size = 1000,
                           early = early, 
                           late = late, 
@@ -147,19 +160,27 @@ sim_results <- delays_sim(trip_summary,
 
 write.csv(sim_results, "results/buffer_simulation_results.csv", row.names = FALSE)
 
+#identify the smallest buffer amounts that meet the on-time threshold
+  #sim_results$buffer_sec accesses the column with the buffer amounts
+  #sim_results$meets_threshold accesses the variable that says whether each
+  #buffer meets the threshold (true/false)
 buffers_that_work <- sim_results$buffer_sec[sim_results$meets_threshold]
 
 if (length(buffers_that_work) == 0) {
   cat("No tested buffer reaches the", threshold*100, "% on-time threshold\n")
 } else {
+  #find the smallest buffer amount that meets the threshold
   recommended_buffer <- min(buffers_that_work) 
   cat("Smallest buffer that reaches the", threshold*100, "% threshold\n",
         recommended_buffer, "seconds")
 }
 
+#create graph of sim results
 p3 <- ggplot(sim_results, aes(x = buffer_sec, y = mean_on_time)) +
+  #adds shaded area around the avg on-time share
   geom_ribbon(aes(ymin = lower_95, ymax = upper_95), alpha = 0.2) + 
   geom_line() +
+  #adds horizontal line at the threshold amount
   geom_hline(yintercept = threshold, linetype = "dashed", color = "blue") +
   labs(title = "On-Time Share of Trip Starts vs. Additional Buffer Time",
        subtitle = "Dashed Line - Required On-Time Share",
