@@ -13,8 +13,8 @@ empty_df <- data.frame(Driver.ID = numeric(),
                        Stop.Sequence = numeric(),
                        Delay.Sec = numeric())
 
-# delays_carried_over parametedate()# delays_carried_over parameters: dataframe, 
-# early threshold in seconds, late threshold in seconds, and threshold of number
+# delays_carried_over parameters: dataframe, early threshold in seconds, 
+# late threshold in seconds, and threshold of number
 # of stations affected 
 
 # expect warning message to be outputted with empty dataframe
