@@ -90,10 +90,11 @@ delays_carried_over <- function(data, early, late, min_stops) {
   
   trip_summary <- trip_summary %>%
     #sort trips in chronological order within each run
-    arrange(Date, Driver.ID, RunId, Route, trip_start) %>%
-    #group trips by date, driver id, run id, and route
-    #note: do not group by trip, since we want to look at different trips on the same run.
-    group_by(Date, Driver.ID, RunId, Route) %>%
+    arrange(Date, Driver.ID, RunId, trip_start) %>%
+    #group trips by date, driver id, and run id
+    #note: do not group by trip or route, since we want to look at different trips 
+    #on the same run, even when the run switches routes
+    group_by(Date, Driver.ID, RunId) %>%
     mutate(
       #determine previous trip's ending delay
       previous_trip_end_delay = lag(end_delay),
