@@ -4,7 +4,7 @@ library(dplyr)
 #' 
 #' @description summarizes every RIPTA bus trip and compares each trip with the 
 #' previous trip in the same run to determine if a delay carries over across the 
-#' layover. runs are identified by data, driver ID, run ID, and route
+#' layover. runs are identified by date, driver ID, run ID, and route
 #' 
 #' @param data data frame, on-time RIPTA performance data (one row per stop)
 #' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
@@ -21,7 +21,28 @@ delays_carried_over <- function(data, early, late, min_stops) {
   
   #0. Empty dataframe
   if (nrow(data) == 0) {
-    return("Cannot calculate delays carried over - input dataframe is empty")
+    stop("Cannot calculate delays carried over - input dataframe is empty")
+  }
+  
+  #check inputs
+  needed <- c("Date","Driver.ID","RunId","Route","Trip","Stop.Sequence",
+              "Delay.Sec","Scheduled.Time")
+  if (!all(needed %in% names(data))) {
+    stop("Data missing required columns")
+  }
+  if (!is.numeric(data$Delay.Sec)) {
+    stop("Delay.Sec must be numeric")
+  }
+  if (!inherits(data$Scheduled.Time, "POSIXct")){
+    stop("Scheduled.Time must be a date-time (use as.POSIXct first)")
+  }
+  
+  #check thresholds
+  if (!is.numeric(early)||!is.numeric(late)||early >= late) {
+    stop("Early and late must be numbers; early < late")
+  }
+  if (!is.numeric(min_stops) || min_stops < 1) {
+    stop ("Minimum number of stops must be positive number")
   }
 
   #1. Summarize individual trip
@@ -51,7 +72,7 @@ delays_carried_over <- function(data, early, late, min_stops) {
       n_late = sum(Delay.Sec > late, na.rm = TRUE),
       
       # determine whether or not additional buffer time should be added
-      allocate_buffer_time = ifelse(n_late >=  min_stops, 
+      allocate_buffer_time = ifelse(n_early + n_late >=  min_stops, 
                                     "YES", 
                                     "NO"),
       
@@ -86,7 +107,7 @@ delays_carried_over <- function(data, early, late, min_stops) {
       buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs")),
       # determine share of the previous trip's late delay absorbed by the layover
         #check that previous trip ended late
-      delay_absorbed = ifelse(previous_trip_end_delay > 0,
+      delay_absorbed = ifelse(previous_trip_end_delay > late,
                               #determine how much delay recovered
                               #compare the amount recovered to original delay
                               # and choose smaller value 
@@ -148,12 +169,12 @@ intra_trip_delay <- function(data, early, late) {
 #' Stop positions where the delay builds up the most
 #' 
 #' @description average the stop-level results across all trips to show 
-#' (for each route and stop position) 
+#' (for each route, direction, and stop position) 
 #' typical gains in delay, how late buses are, and how often arrivals are 
 #' early/late
 #' @param intra_data data frame, output of intra_trip_delay()
 #' 
-#' @return data frame, one row per route and stop position, with 
+#' @return data frame, one row per route and stop position, with n_obs,
 #' mean_delay_gain, mean_delay,  prop_fail, and n_peak_here
 
 #Summarize: on average, which stops gain the most delay? 
@@ -161,9 +182,11 @@ intra_trip_delay <- function(data, early, late) {
 #buffer time would be most beneficial.
 delay_hotspots <- function(intra_data) {
   intra_data %>%
-    #group by route and stop
-    group_by(Route, Stop.Sequence) %>%
+    #group by route, direction (outbound stop #3 and inbound stop #3 are different), and stop
+    group_by(Route, Direction, Stop.Sequence) %>%
     summarize(
+      #calculate number of observations behind each average
+      n_obs = n(),
       #calculate average change in delay from previous to current stop
       mean_delay_gain = mean(delay_change_from_prev_stop, na.rm = TRUE),
       #calculate average delay at each stop
@@ -207,6 +230,11 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
     filter(!is.na(previous_trip_end_delay))
   # identify starting delays of eligible trips
   start_delays <- eligible$start_delay
+  
+  if (length(start_delays) < 2) {
+    stop("Need at least two trips to sample from")
+  }
+  
   #for each additional buffer time being tested, repeat the simulation
 	results <- lapply(buffer_choices, function(buffer) {
 	  
