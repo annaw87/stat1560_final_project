@@ -1,25 +1,30 @@
 # tests for functions.R
 
-# load testthat package 
+# load packages 
 library(testthat)
+library(hms)
 
 #' test 1 for delays_carried_over function: empty dataframe should return error
 
 # create mini empty on-time performance dataframe
-empty_df <- data.frame(Driver.ID = numeric(), 
+empty_df <- data.frame(Date = as.POSIXct(character()), 
+                       Driver.ID = character(), 
                        RunID = numeric(),
                        Route = character(), 
                        Trip = numeric(),
                        Stop.Sequence = numeric(),
-                       Delay.Sec = numeric())
+                       Delay.Sec = numeric(),
+                       Scheduled.Time = as.POSIXct(character()))
 
 # delays_carried_over parameters: dataframe, early threshold in seconds, 
 # late threshold in seconds, and threshold of number
 # of stations affected 
 
-# expect warning message to be outputted with empty dataframe
-expect_equal("Cannot calculate delays carried over - input dataframe is empty", 
-             delays_carried_over(empty_df, 60, 120, 5))
+test_that("empty input dataframe outputs correct error message", {
+  # passes if the stop message is empty input dataframe 
+  expect_error(delays_carried_over(empty_df, 60, 120, 5), 
+               "Cannot calculate delays carried over - input dataframe is empty")
+  })
 
 # test 2 for delays_carried_over function: incorrect data type should yield 
 # error 
@@ -27,8 +32,10 @@ expect_equal("Cannot calculate delays carried over - input dataframe is empty",
 
 # create dataframe where Delay.Sec is incorrectly stored as character type, not
 # numeric
-delay_char_df <- data.frame(Driver.ID = c(121000, 653211, 988494), 
-                       RunID = c(1, 2, 3),
+delay_char_df <- data.frame(Driver.ID = c(DRV-000095,
+                                          DRV-000098,
+                                          DRV-000129), 
+                       RunID = c(6023, 4001, 4030),
                        Route = c(66, 69, "R"), 
                        Trip = c(1, 2, 3),
                        Stop.Sequence = c(1, 1, 2),
@@ -36,3 +43,57 @@ delay_char_df <- data.frame(Driver.ID = c(121000, 653211, 988494),
 
 # expect error in delays_carried_over function when data type is not compatible
 expect_error(delays_carried_over(delay_char_df))
+
+# test 3 for delays_carried_over function: 
+# evaluate expected output on a small dataframe 
+
+small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
+                                        "1/19/26", "1/19/26", "1/19/26",
+                                        "1/20/26", "1/20/26", "1/20/26"),
+                                        format = "%m/%d/%Y",
+                                        tz = "America/New_York"), 
+                       Driver.ID = c("DRV-000001",
+                                               "DRV-000001",
+                                               "DRV-000001",
+                                               "DRV-098002",
+                                               "DRV-098002",
+                                               "DRV-098002",
+                                               "DRV-098004",
+                                               "DRV-098004",
+                                               "DRV-098004"), 
+                       RunId = c(4020, 4020, 4020, 
+                                 4030, 4030, 4030,
+                                 4040, 4040, 4040),
+                       Route = c("R", "R", "R", 
+                                 1, 1, 1,
+                                 33, 33, 33), 
+                       Trip = c(1, 1, 1,
+                                2, 2, 2,
+                                3, 3, 3),
+                       Stop.Sequence = c(1, 2, 3,
+                                         1, 2, 3,
+                                         1, 2, 3),
+                       Delay.Sec = c(40, 350, 480,
+                                     3, 410, 980,
+                                     -40, 180, 180),
+                       Scheduled.Time = as.POSIXct(
+                         c("1/18/26 7:36:00 AM",
+                           "1/18/26 7:49:00 AM",
+                           "1/18/26 7:53:00 AM",
+                           "1/19/26 10:32:00 AM",
+                           "1/19/26 10:35:00 AM",
+                           "1/19/26 10:39:00 AM",
+                           "1/20/26 10:40:00 AM",
+                           "1/20/26 10:55:00 AM",
+                           "1/20/26 10:59:00 AM"),
+                           format = "%m/%d/%Y %H:%M",
+                           tz = "America/New_York"))
+
+# run function
+
+delays_carried_over(data = small_df,
+                    early = -60,
+                    late = 300,
+                    min_stops = 2)
+
+
