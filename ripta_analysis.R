@@ -14,7 +14,7 @@ otp <- otp %>%
   #convert scheduled and arrival times into date-time objects
   mutate(Scheduled.Time = as.POSIXct(Scheduled.Time, tz = "America/New_York"),
          Actual.Arrival.Time = as.POSIXct(Actual.Arrival.Time, tz = "America/New_York"))%>%
-  #only keep observations with delays
+  #only keep observations where delay is not missing
   filter(!is.na(Delay.Sec))
 
 #assign early/late values, min_stops
@@ -38,7 +38,7 @@ carryover_summary <- tibble(
     "Total Trips Analyzed",
     paste("Trips Flagged For Additional Buffer (>=", min_stops, "early/late stops)"),
     "Trips That Follow Another Trip in Same Run",
-    "Of These, Trips That Began Late After a Previous Late Trip", 
+    "Of These, Share Where Both Previous Trip Ended and This Trip Began Late", 
     "Median Scheduled Layover (Sec)",
     "Median Change in Delay Across the Layover (Sec)"
     ),
@@ -66,13 +66,14 @@ write.csv(carryover_summary, "results/carryover_summary.csv", row.names = FALSE)
 
 #determine if a longer scheduled layover would help a late bus recover
 
-#only keep trips where there was a delay with the previous trip
+#only keep trips whose previous trip ended late according to RIPTA
 late_previous <- following %>%
-  filter(previous_trip_end_delay > 0)
+  filter(previous_trip_end_delay > late)
 
 #group the layovers by their scheduled length
 late_previous <- late_previous %>%
   mutate(layover_length = case_when(
+    is.na(buffer_scheduled) | buffer_scheduled < 0 ~ NA,
     buffer_scheduled <= 120 ~ "0-120 sec",
     buffer_scheduled <= 300 ~ "121-300 sec",
     buffer_scheduled <= 600 ~ "301-600 sec",
@@ -86,10 +87,12 @@ check_buffer <- late_previous %>%
   summarize(
     n_trips = n(),
     avg_share_delay_absorbed = round(mean(delay_absorbed, na.rm = TRUE), 2),
+    median_share_delay_absorbed = round(median(delay_absorbed, na.rm = TRUE), 2),
     share_carried_over = round(mean(carried_over, na.rm = TRUE), 2),
     .groups = "drop"
   )
 print(check_buffer)
+write.csv(check_buffer, "results/check_buffer.csv", row.names = FALSE)
 
 #create plot to show delay at end of one trip compared to start of the next trip
 p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) + 
@@ -109,15 +112,16 @@ ggsave("results/carryover_scatter.png", p1)
 #want to determine how delays change between stops within each trip
 intra <- intra_trip_delay(otp, early = early, late = late)
 #take the output from intra_trip_delay() and run the delay_hotspots function
-  #returns data frame with one row per route and stop position, with mean_delay_gain, 
-  #mean_delay, prop_fail, and n_peak_here
+  #returns data frame with one row per route, direction, and stop position, with n_obs, 
+  #mean_delay_gain, mean_delay, prop_fail, and n_peak_here
 hotspots <- delay_hotspots(intra)
 
 write.csv(hotspots, "results/delay_hotspots.csv", row.names = FALSE)
 
 #want to determine at which stops delays build up the most
-#find the top 10 route-stop combinations
+#find the top 10 route-direction-stop combinations
 top_hotspots <- hotspots %>%
+  filter(n_obs >= 30) %>%
   #sort from largest delay gain to smallest
   arrange(desc(mean_delay_gain)) %>%
   #select top 10 rows
@@ -126,12 +130,13 @@ top_hotspots <- hotspots %>%
          avg_delay_sec = round(mean_delay), 
          #round to 2 decimal places
          share_early_or_late = round(prop_fail, 2)) %>%
-  select(Route, Stop.Sequence, avg_delay_gained_sec, avg_delay_sec, share_early_or_late)
+  select(Route, Direction, Stop.Sequence, n_obs, avg_delay_gained_sec, 
+         avg_delay_sec, share_early_or_late)
   
 write.csv(top_hotspots, "results/top_hotspots.csv", row.names = FALSE)
 
 p2 <- hotspots %>%
-  ggplot(aes(x = Stop.Sequence, y = mean_delay)) + 
+  ggplot(aes(x = Stop.Sequence, y = mean_delay, color = factor(Direction))) + 
   geom_line() + 
   #late cutoff
   geom_hline(yintercept = late, color = "blue", linetype = "dashed") +
@@ -139,7 +144,8 @@ p2 <- hotspots %>%
   facet_wrap(~ Route) +
   labs(title = "Average Delay By Stop Position Within a Trip",
        subtitle = "Blue Dashed Line - RIPTA's Late Cutoff (300 Sec)",
-       x = "Stop Position in Trip", y = "Average Delay (Sec)")
+       x = "Stop Position in Trip", y = "Average Delay (Sec)",
+       color = "Direction")
 
 ggsave("results/intra_trip_delay.png", p2)
 
@@ -147,11 +153,12 @@ ggsave("results/intra_trip_delay.png", p2)
 
 #establish required share of on-time trip starts
 threshold <- 0.75
+buffer_choices <- seq(0,600,by=60)
 
 sim_results <- delays_sim(trip_summary, 
                           n_sims = 1000,
                           #test these buffer amounts
-                          buffer_choices = seq(0, 600, by = 60),
+                          buffer_choices = buffer_choices,
                           #randomly sample this many trip starting delays
                           sample_size = 1000,
                           early = early, 
@@ -172,7 +179,7 @@ if (length(buffers_that_work) == 0) {
   #find the smallest buffer amount that meets the threshold
   recommended_buffer <- min(buffers_that_work) 
   cat("Smallest buffer that reaches the", threshold*100, "% threshold\n",
-        recommended_buffer, "seconds")
+        recommended_buffer, "seconds\n")
 }
 
 #create graph of sim results
