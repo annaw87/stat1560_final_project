@@ -7,7 +7,7 @@ library(hms)
 #' test 1 for delays_carried_over function: empty dataframe should return error
 
 # create mini empty on-time performance dataframe
-empty_df <- data.frame(Date = as.POSIXct(character()), 
+empty_tbl <- tibble(Date = as.POSIXct(character()), 
                        Driver.ID = character(), 
                        RunID = numeric(),
                        Route = character(), 
@@ -22,7 +22,7 @@ empty_df <- data.frame(Date = as.POSIXct(character()),
 
 test_that("empty input dataframe outputs correct error message", {
   # passes if the stop message is empty input dataframe 
-  expect_error(delays_carried_over(empty_df, 60, 120, 5), 
+  expect_error(delays_carried_over(empty_tbl, 60, 120, 5), 
                "Cannot calculate delays carried over - input dataframe is empty")
   })
 
@@ -32,9 +32,9 @@ test_that("empty input dataframe outputs correct error message", {
 
 # create dataframe where Delay.Sec is incorrectly stored as character type, not
 # numeric
-delay_char_df <- data.frame(Driver.ID = c(DRV-000095,
-                                          DRV-000098,
-                                          DRV-000129), 
+delay_char_tbl <- tbl(Driver.ID = c("DRV-000095",
+                                    "DRV-000098",
+                                    "DRV-000129"), 
                        RunID = c(6023, 4001, 4030),
                        Route = c(66, 69, "R"), 
                        Trip = c(1, 2, 3),
@@ -96,4 +96,32 @@ delays_carried_over(data = small_df,
                     late = 300,
                     min_stops = 2)
 
+# no trips have any stops earlier than designated threshold
+# trips 1 and 2 have 2 stops later than designated threshold 
+# buffer time should be allocated to the first 2 stops 
 
+expected_df <- as_tibble(data.frame(n_early = as.integer(c(0, 0, 0)),
+                          n_late = as.integer(c(2, 2, 0)),
+                          allocate_buffer_time = c("YES", "YES", "NO")))
+
+small_df_test <- delays_carried_over(data = small_df,
+                                     early = -60, 
+                                     late = 300,
+                                     min_stops = 2)
+small_df_subset <- c("n_early", "n_late", "allocate_buffer_time")
+
+# test that function returns expected outputs for n_early, n_late, and 
+# allocate_buffer_time boolean value 
+test_that("function returns expected outputs for n_early, n_late, and 
+          allocate_buffer_time" {
+  
+ 
+            
+  )
+})
+
+expect_equal(small_df_test[, small_df_subset],
+             expected_df[, small_df_subset])
+  
+str(expected_df[, small_df_subset])
+str(small_df_test[, small_df_subset])
