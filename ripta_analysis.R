@@ -29,6 +29,15 @@ trip_summary <- delays_carried_over(otp, early = early, late = late, min_stops =
 
 write.csv(trip_summary, "results/trip_summary.csv", row.names = FALSE)
 
+#determine where flagged trips need additional time
+buffer_location_summary <- trip_summary %>%
+  count(buffer_location) %>%
+  #show what fraction of the trips falls into each category
+  mutate(share = round(n/sum(n),3))
+
+write.csv(buffer_location_summary, "results/buffer_location_summary.csv", 
+          row.names = FALSE)
+
 #only keep trips that follow another trip in the same run
 following <- trip_summary %>%
   filter(!is.na(previous_trip_end_delay))
@@ -36,7 +45,7 @@ following <- trip_summary %>%
 carryover_summary <- tibble(
   Description = c(
     "Total Trips Analyzed",
-    paste("Trips Flagged For Additional Buffer (>=", min_stops, "early/late stops)"),
+    paste("Trips Flagged For Additional Buffer (>=", min_stops, "late stops)"),
     "Trips That Follow Another Trip in Same Run",
     "Of These, Share Where Both Previous Trip Ended and This Trip Began Late", 
     "Median Scheduled Layover (Sec)",
