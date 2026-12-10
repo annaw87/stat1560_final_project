@@ -9,14 +9,15 @@ library(dplyr)
 #' @param data data frame, on-time RIPTA performance data (one row per stop)
 #' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
 #' @param late numeric, delay (sec) above which an arrival is too late (ex. 300)
-#' @param min_stops integer, minimum number of early/late stops in a trip for it 
+#' @param min_stops integer, minimum number of late stops in a trip for it 
 #' to be flagged for added buffer time (ex. 3)
 #' 
 #' @return data frame with one row per trip, ordered in chronological order within 
 #' each run. each row contains info on start/end delay, delay growth over trip, 
 #' number of early/late stops, whether buffer should be added, trip start/end times, 
 #' prev trip's end delay, next trip's start delay, change in delay over layover, 
-#' scheduled layover, how much delay is absorbed, and if lateness carried over
+#' scheduled layover, how much delay is absorbed, if lateness carried over, and where
+#' added time should go (buffer_location: "layover" or "running time" or "none")
 delays_carried_over <- function(data, early, late, min_stops) {
   
   #0. Empty dataframe
@@ -71,8 +72,9 @@ delays_carried_over <- function(data, early, late, min_stops) {
       #count number of stops that arrive too late
       n_late = sum(Delay.Sec > late, na.rm = TRUE),
       
-      # determine whether or not additional buffer time should be added
-      allocate_buffer_time = ifelse(n_early + n_late >=  min_stops, 
+      #flag trips that have at last min_stops of late stops
+      #note: see buffer_location for whether the fix is layover or running time
+      allocate_buffer_time = ifelse(n_late >=  min_stops, 
                                     "YES", 
                                     "NO"),
       
@@ -123,7 +125,13 @@ delays_carried_over <- function(data, early, late, min_stops) {
                               NA),
       # determine if lateness carries over into this trip
       # creates true/false variable
-      carried_over = previous_trip_end_delay > late & start_delay > late
+      carried_over = previous_trip_end_delay > late & start_delay > late, 
+      #determine where extra time should go for trips that are flagged
+      buffer_location = case_when(
+        allocate_buffer_time == "NO" ~ "none",
+        start_delay > late ~ "layover",
+        TRUE ~ "running time"
+      )
     ) %>%
     ungroup()
 
@@ -275,3 +283,6 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	#combine results for all of the buffer times
 	bind_rows(results)
 }
+
+#ANNA THOUGHTS: 
+#We could add a function to look at applying buffers to specific trips (more targeted)
