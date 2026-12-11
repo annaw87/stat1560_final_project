@@ -303,22 +303,39 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                                        1, 2, 3,
                                                        4, 5, 6),
                                      Delay.Sec = c(24, 280, 90,
+                                                   124, 149, 300,
                                                    38, 55, 40,
-                                                   69, 140, 179),
+                                                   600, 780, 800,
+                                                   69, 140, 179,
+                                                   240, 530, 350),
                                      Scheduled.Time = as.POSIXct(
                                        c("1/18/26 7:36:00 AM",
                                          "1/18/26 7:49:00 AM",
                                          "1/18/26 7:53:00 AM",
+                                         "1/18/26 7:58:00 AM",
+                                         "1/18/26 8:19:00 AM",
+                                         "1/18/26 8:40:00 AM",
                                          "1/19/26 10:32:00 AM",
                                          "1/19/26 10:35:00 AM",
                                          "1/19/26 10:39:00 AM",
+                                         "1/19/26 10:41:00 AM",
+                                         "1/19/26 10:45:00 AM",
+                                         "1/19/26 10:49:00 AM",
                                          "1/20/26 10:40:00 AM",
                                          "1/20/26 10:55:00 AM",
-                                         "1/20/26 10:59:00 AM"),
+                                         "1/20/26 10:59:00 AM",
+                                         "1/20/26 11:02:00 AM",
+                                         "1/20/26 11:10:00 AM",
+                                         "1/20/26 11:12:00 AM"),
                                        format = "%m/%d/%Y %H:%M:%S %p",
                                        tz = "America/New_York"))
 
 # param of delay_hotspots is output dataframe from intra_trip_delay function
-intra_trip_delay()
-delay_hotspots(test_6_result)
+
+# save dataframe from intra_trip_delay function because this is the input
+# df to the delay_hotspots function 
+test_7_result <- intra_trip_delay(data = test_7_df, early = -60, late = 300, 
+                    n_stops_max = 2, n_stops_min = 2)
+
+delay_hotspots(test_7_result)
 

@@ -207,16 +207,29 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
   
   # check that n_stops_max and n_stops_min are non-negative and numeric
   if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
-      || n_stops_min >= 0 || n_stops_max >= 0) {
+      || n_stops_min < 0 || n_stops_max < 0) {
     stop ("n_stops_max and n_stops_min must be numeric and non-negative")
   }
 
-  intra_data <- data %>%
+  max_min_delayed_stops <- data %>%
     # sort data in chronological order
     arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
     # group data by individual trips because we want to compare each stop with 
     # previous stop in same trip
     group_by(Date, Driver.ID, RunId, Route, Trip) %>%
+    
+    # slice n_stops_max number of most delayed stops in each trip
+    slice_max(order_by = Delay.Sec, n = n_stops_max) 
+    # slice n_stops_min number of least delayed stops in each trip
+    slice_min(order_by = Delay.Sec, n = n_stops_min) 
+    
+    intra_data <- data %>%
+      # sort data in chronological order
+    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+      # group data by individual trips because we want to compare each stop with 
+      # previous stop in same trip
+      group_by(Date, Driver.ID, RunId, Route, Trip) %>%
+    
     mutate( 
       # calculate delay change between previous stop and current stop
       # delay gained would be positive; delay recovered would be negative
@@ -225,10 +238,6 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
       fail = (Delay.Sec < early | Delay.Sec > late),
       # determine the single stop where there is the largest delay during the trip
       max_delay_stop = row_number() == which.max(Delay.Sec),
-      # slice n_stops_max number of most delayed stops 
-      slice_max(Delay.Sec, n = n_stops_max),
-      # slice n_stops_min number of least delayed stops 
-      slice_min(Delay.Sec, n = n_stops_min)
      ) %>%
     ungroup()
   
