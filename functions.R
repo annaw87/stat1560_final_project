@@ -104,34 +104,35 @@ delays_carried_over <- function(data, early, late, min_stops) {
   # late
   
   trip_summary <- trip_summary %>%
-    #sort trips in chronological order within each run
+    # sort trips in chronological order within each run
     arrange(Date, Driver.ID, RunId, trip_start) %>%
     # group trips by date, driver id, and run id
     # note: do not group by trip or route, since we want to look at different 
     # trips on the same run, even when the run switches routes
     group_by(Date, Driver.ID, RunId) %>%
     mutate(
-      #determine previous trip's ending delay
+      # determine previous trip's ending delay
       previous_trip_end_delay = lag(end_delay),
-      #determine next trip's starting delay 
+      # determine next trip's starting delay 
       next_trip_start_delay = lead(start_delay),
-      #determine change in the delay across the layover (if negative, then the
+      # determine change in the delay across the layover (if negative, then the
       # delay recovered)
       delay_change_at_start = start_delay - previous_trip_end_delay,
       # scheduled layover (in seconds) between previous trip's end and current
       # trip's start
         # trip_start finds current trip's scheduled starting time
         # lag(trip_end) finds previous trip's scheduled ending time
-      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), units = "secs")),
+      buffer_scheduled = as.numeric(difftime(trip_start, lag(trip_end), 
+                                             units = "secs")),
       # determine share of the previous trip's late delay absorbed by the layover
-        #check that previous trip ended late
+        # check that previous trip ended late
       delay_absorbed = ifelse(previous_trip_end_delay > late,
-                              #determine how much delay recovered
-                              #compare the amount recovered to original delay
+                              # determine how much delay recovered
+                              # compare the amount recovered to original delay
                               # and choose smaller value 
-                              #this prevents an early start from making it 
+                              # this prevents an early start from making it 
                               # appear 
-                              #that the bus recovered more delay than it had in
+                              # that the bus recovered more delay than it had in
                               # the first place
                               pmin(previous_trip_end_delay - start_delay,
                                    previous_trip_end_delay) /
@@ -142,8 +143,10 @@ delays_carried_over <- function(data, early, late, min_stops) {
       # determine if lateness carries over into this trip
       # creates true/false variable
       carried_over = previous_trip_end_delay > late & start_delay > late, 
+      
       #determine where extra time should go for trips that are flagged
       buffer_location = case_when(
+        consider_time_table == "YES" ~ "decrease buffer time",
         allocate_buffer_time == "NO" ~ "none",
         start_delay > late ~ "layover",
         TRUE ~ "running time"
