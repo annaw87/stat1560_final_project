@@ -3,6 +3,7 @@
 # load packages 
 library(testthat)
 library(hms)
+library(dplyr)
 
 #' test 1 for delays_carried_over function: empty dataframe should return error
 
@@ -307,11 +308,10 @@ test_that("max_min_delayed_stops output same as expected tibble", {
   
 })
 
-
-# delay_hotspots 
+# test 9: delay_hotspots 
 
 # create larger dataframe to identify trends in delays and with direction 
-test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
+test_9_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                             "1/18/26", "1/18/26", "1/18/26",
                                             "1/19/26", "1/19/26", "1/19/26",
                                             "1/19/26", "1/19/26", "1/19/26",
@@ -343,12 +343,8 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                                4030, 4030, 4030,
                                                4040, 4040, 4040, 
                                                4040, 4040, 4040),
-                                     Route = c("R", "R", "R", "R", "R", "R",
-                                               1, 1, 1, 1, 1, 1,
-                                               33, 33, 33, 33, 33, 33),
-                        Direction = c(rep("Inbound", 6),
-                                      rep("Inbound", 6),
-                                      rep("Outbound", 6)),
+                                     Route = c(rep("R", 18)),
+                        Direction = c(rep("Inbound", 18)),
                                      Trip = c(1, 1, 1,
                                               2, 2, 2,
                                               3, 3, 3,
@@ -389,16 +385,36 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                        format = "%m/%d/%y %H:%M:%S %p",
                                        tz = "America/New_York"))
 
-# param of delay_hotspots is output dataframe from intra_trip_delay function
-
-# save dataframe from intra_trip_delay function because this is the input
-# df to the delay_hotspots function 
-test_7_result <- intra_trip_delay(data = test_7_df, early = -60, late = 300, 
-                    n_stops_max = 1, n_stops_min = 1)
-
-test_7_result
-max_min_delayed_stops
-most_delayed_stops
-# run delay_hotspots function to identify delayed stops across all trips 
-delay_hotspots(test_7_result)
-
+test_that("output tibble from delay_hotspots and written tibble are equal", {
+  
+  # param of delay_hotspots is output dataframe from intra_trip_delay function
+  
+  # save dataframe from intra_trip_delay function because this is the input
+  # df to the delay_hotspots function 
+  test_9_input <- intra_trip_delay(data = test_9_df, early = -60, late = 300)
+  
+  # run delay_hotspots function to identify delayed stops across all trips 
+  hotspots <- delay_hotspots(intra_data = test_9_input)
+  
+  # subset columns of interest in hotspots 
+  subset_hotspots <- c("Route", "Direction", "Stop.Sequence", "n_obs",
+                       "mean_delay_gain", "prop_fail")
+  
+  # create expected tibble 
+  expected_9_tibble <- tibble(Route = c(rep("R", 6)),
+                              Direction = c(rep("Inbound", 6)),
+                              Stop.Sequence = c(5, 2, 6, 3, 1, 4),
+                              n_obs = c(rep(3, 6)),
+                              mean_delay_gain = c(165, 115, -3, 
+                                                  -55.3, NaN, NaN),
+                              prop_fail = c(0.667, 0, 0.667, 0, 0, 0.333))
+  
+  # expect that columns of interest of both tibbles are equal 
+  expect_equal(hotspots[, subset_hotspots],
+               expected_9_tibble,
+               # adding tolerance to tolerate minor mean differences in rounding
+        
+               # without tolerance added, difference of 0.002 and 6e-04 in
+               # mean_delay_gain and prop_fail, respectively
+               tolerance = 0.01)
+}) 
