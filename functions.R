@@ -20,42 +20,49 @@ library(dplyr)
 #' added time should go (buffer_location: "layover" or "running time" or "none")
 delays_carried_over <- function(data, early, late, min_stops) {
   
-  #0. Check if dataframe is empty 
+  #0. check the input parameters are appropriate for downstream
+  # computations: data, early, late, and min_stops 
+  
+  # check if dataframe is empty 
   if (nrow(data) == 0) {
     stop("Cannot calculate delays carried over - input dataframe is empty")
   }
   
-  #check inputs
+  # check input columns are present 
   needed <- c("Date", "Driver.ID", "RunId", "Route", "Trip", "Stop.Sequence",
               "Delay.Sec", "Scheduled.Time")
   if (!all(needed %in% names(data))) {
     stop("Data missing required columns")
   }
   
+  # check Delay.Sec is numeric
   if (!is.numeric(data$Delay.Sec)) {
     stop("Delay.Sec must be numeric")
   }
   
+  # check Scheduled.Time is in POSIXct format
   if (!inherits(data$Scheduled.Time, "POSIXct")){
     stop("Scheduled.Time must be a date-time (use as.POSIXct first)")
   }
   
-  #check thresholds
-  if (!is.numeric(early) || !is.numeric(late) || early >= late) {
-    stop("Early and late must be numbers; early < late")
+  # check early and late thresholds are numeric
+  if (!is.numeric(early) || !is.numeric(late)) {
+    stop("Early and late must be numbers")
   }
+  
+  # check that the minimum number of stops is numeric and must be at least 1 
   if (!is.numeric(min_stops) || min_stops < 1) {
     stop ("Minimum number of stops must be positive number")
   }
 
   #1. Summarize individual trip
-  #goal: calculate how delayed the bus was at beginning and end of each trip
-  #how much delay changed, and whether additional buffer time needed
+  # goal: calculate how delayed the bus was at beginning and end of each trip
+  # how much delay changed, and whether additional buffer time is needed
   
   trip_summary <- data %>%
-    #sort data set by date, driver id, run id, route, trip #, and stop sequence
+    # sort data set by date, driver id, run id, route, trip #, and stop sequence
     arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
-    #group data by individual trips
+    # group data by individual trips
     group_by(Date, Driver.ID, RunId, Route, Trip) %>%
     summarize(
       
@@ -74,28 +81,34 @@ delays_carried_over <- function(data, early, late, min_stops) {
       #count number of stops that arrive too late
       n_late = sum(Delay.Sec > late, na.rm = TRUE),
       
-      #flag trips that have at last min_stops of late stops
-      #note: see buffer_location for whether the fix is layover or running time
+      # flag trips that have at least min_stops number of early stops
+      # create new variable consider_timetable_change 
+      consider_timetable_change = ifelse(n_early >= min_stops,
+                                         "YES",
+                                         "NO"),
+      
+      # flag trips that have at least min_stops number of late stops
+      # note: see buffer_location for whether the fix is layover or running time
       allocate_buffer_time = ifelse(n_late >=  min_stops, 
                                     "YES", 
                                     "NO"),
       
-      #record the start and end times of the individual trip
+      # record the start and end times of the individual trip
       trip_start = first(Scheduled.Time),
       trip_end = last(Scheduled.Time),
       .groups = "drop"
     ) 
 
   #2. Compare consecutive trips in the same run
-  #goal: determine if a bus that finishes one trip late starts the next trip
+  # goal: determine if a bus that finishes one trip late starts the next trip
   # late
   
   trip_summary <- trip_summary %>%
     #sort trips in chronological order within each run
     arrange(Date, Driver.ID, RunId, trip_start) %>%
-    #group trips by date, driver id, and run id
-    #note: do not group by trip or route, since we want to look at different trips 
-    #on the same run, even when the run switches routes
+    # group trips by date, driver id, and run id
+    # note: do not group by trip or route, since we want to look at different 
+    # trips on the same run, even when the run switches routes
     group_by(Date, Driver.ID, RunId) %>%
     mutate(
       #determine previous trip's ending delay
