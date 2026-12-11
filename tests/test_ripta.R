@@ -204,6 +204,9 @@ test_that("function returns expected outputs for n_early, n_late, and
 # params data, numeric early threshold, numeric late threshold 
 # return dataframe with numeric delay_change_from_prev_stop and logical fail 
 
+# positive test - certain stops exceed the threshold and fail to meet 
+# on-time performance standards
+
 test_5_result <- intra_trip_delay(data = small_df,
                  early = -60,
                  late = 300)
@@ -223,4 +226,24 @@ expected_fail <- c(FALSE, TRUE, TRUE,
 test_that("expected and actual fail booleans are equal", {
   expect_equal(test_5_result$fail, expected_fail)
   })
+
+# test 6: intra_trip_delay function
+# params data, numeric early threshold, numeric late threshold 
+# return dataframe with numeric delay_change_from_prev_stop and logical fail 
+
+# negative test - no stops exceed the threshold and all meet 
+# on-time performance standards 
+all_pass <- rep(FALSE, nrow(test_4_df))
+
+# test that the expected logical vector matches the function logical 
+test_that("expected and actual fail booleans are equal", {
+  
+  test_6_result <- intra_trip_delay(data = test_4_df,
+                                    early = -60,
+                                    late = 300)
+  
+  expect_equal(test_6_result$fail, all_pass)
+})
+
+
 
