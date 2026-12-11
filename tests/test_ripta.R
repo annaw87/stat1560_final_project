@@ -86,7 +86,7 @@ small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                            "1/20/26 10:40:00 AM",
                            "1/20/26 10:55:00 AM",
                            "1/20/26 10:59:00 AM"),
-                           format = "%m/%d/%Y %H:%M",
+                           format = "%m/%d/%Y %H:%M:%S %p",
                            tz = "America/New_York"))
 
 # create tibble where no trips have any stops earlier than designated threshold
@@ -123,3 +123,5 @@ test_that("function returns expected outputs for n_early, n_late, and
                          expected_df[, small_df_subset]) 
             }
           )
+
+# test 4: no trips qualify for extra buffer time 
