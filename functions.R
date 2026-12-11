@@ -299,8 +299,7 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	#combine results for all of the buffer times
 	bind_rows(results)
 	
-	return(results,
-	       buffer_summary)
+	return(results)
 }
 
 #' add a function to look at applying buffers to specific trips (more targeted)
