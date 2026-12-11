@@ -209,7 +209,9 @@ test_that("function returns expected outputs for n_early, n_late, and
 
 test_5_result <- intra_trip_delay(data = small_df,
                  early = -60,
-                 late = 300)
+                 late = 300,
+                 n_stops_max = 1,
+                 n_stops_min = 1)
 
 # create boolean vector of expected outcomes for fail column
 # stops 2 and 3 of trips 1 and 2 should fail the timeliness criterion 
@@ -240,10 +242,83 @@ test_that("expected and actual fail booleans are equal", {
   
   test_6_result <- intra_trip_delay(data = test_4_df,
                                     early = -60,
-                                    late = 300)
+                                    late = 300,
+                                    n_stops_max = 1,
+                                    n_stops_min = 1)
   
   expect_equal(test_6_result$fail, all_pass)
 })
 
+# test 7: delay_hotspots 
 
+# create larger dataframe to identify trends in delays and with direction 
+test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
+                                            "1/18/26", "1/18/26", "1/18/26",
+                                            "1/19/26", "1/19/26", "1/19/26",
+                                            "1/19/26", "1/19/26", "1/19/26",
+                                            "1/20/26", "1/20/26", "1/20/26",
+                                            "1/20/26", "1/20/26", "1/20/26"),
+                                                       format = "%m/%d/%Y",
+                                                       tz = "America/New_York"), 
+                                     Driver.ID = c("DRV-000001",
+                                                   "DRV-000001",
+                                                   "DRV-000001",
+                                                   "DRV-000001",
+                                                   "DRV-000001",
+                                                   "DRV-000001",
+                                                   "DRV-098002",
+                                                   "DRV-098002",
+                                                   "DRV-098002",
+                                                   "DRV-098002",
+                                                   "DRV-098002",
+                                                   "DRV-098002",
+                                                   "DRV-098004",
+                                                   "DRV-098004",
+                                                   "DRV-098004",
+                                                   "DRV-098004",
+                                                   "DRV-098004",
+                                                   "DRV-098004"), 
+                                     RunId = c(4020, 4020, 4020, 
+                                               4020, 4020, 4020,
+                                               4030, 4030, 4030,
+                                               4030, 4030, 4030,
+                                               4040, 4040, 4040, 
+                                               4040, 4040, 4040),
+                                     Route = c("R", "R", "R", 
+                                               1, 1, 1,
+                                               33, 33, 33),
+                        Direction = c(rep("Inbound", 6),
+                                      rep("Inbound", 6),
+                                      rep("Outbound", 6)),
+                                     Trip = c(1, 1, 1,
+                                              2, 2, 2,
+                                              3, 3, 3,
+                                              4, 4, 4,
+                                              5, 5, 5,
+                                              6, 6, 6),
+                                     Stop.Sequence = c(1, 2, 3,
+                                                       4, 5, 6,
+                                                       1, 2, 3,
+                                                       4, 5, 6,
+                                                       1, 2, 3,
+                                                       4, 5, 6),
+                                     Delay.Sec = c(24, 280, 90,
+                                                   38, 55, 40,
+                                                   69, 140, 179),
+                                     Scheduled.Time = as.POSIXct(
+                                       c("1/18/26 7:36:00 AM",
+                                         "1/18/26 7:49:00 AM",
+                                         "1/18/26 7:53:00 AM",
+                                         "1/19/26 10:32:00 AM",
+                                         "1/19/26 10:35:00 AM",
+                                         "1/19/26 10:39:00 AM",
+                                         "1/20/26 10:40:00 AM",
+                                         "1/20/26 10:55:00 AM",
+                                         "1/20/26 10:59:00 AM"),
+                                       format = "%m/%d/%Y %H:%M:%S %p",
+                                       tz = "America/New_York"))
+
+# param of delay_hotspots is output dataframe from intra_trip_delay function
+intra_trip_delay()
+delay_hotspots(test_6_result)
 

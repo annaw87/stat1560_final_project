@@ -1,3 +1,4 @@
+# load packages
 library(dplyr)
 
 #' Delays carried over by consecutive trips in a run
@@ -169,29 +170,37 @@ delays_carried_over <- function(data, early, late, min_stops) {
 #' (ex. -60)
 #' @param late numeric, delay (sec) above which an arrival is too late 
 #' (ex. 300)
+#' @param n_stops_max numeric, number of most delayed stops to slice 
+#' @param n_stops_min numeric, number of least delayed stops to slice 
+#' 
+#' data, early, and late are the same params as delays_carried_over function
 #'
 #' @return data frame, one row per stop, with delay growth from stop to stop 
 #' (positive means delay gained and negative means delay recovered) 
 #' and info on the stop for which the delay is highest
 
-intra_trip_delay <- function(data, early, late) {
+intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
   data %>%
-    #sort data in chronological order
+    # sort data in chronological order
     arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
-    #group data by individual trips because we want to compare each stop with 
-    #previous stop in same trip
+    # group data by individual trips because we want to compare each stop with 
+    # previous stop in same trip
     group_by(Date, Driver.ID, RunId, Route, Trip) %>%
     mutate( 
-      #calculate delay change between previous stop and current stop
-      #delay gained would be positive; delay recovered would be negative
+      # calculate delay change between previous stop and current stop
+      # delay gained would be positive; delay recovered would be negative
       delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec),
-      #create true/false variable as an indicator of whether bus too early/late
+      # create true/false variable as an indicator of whether bus too early/late
       fail = (Delay.Sec < early | Delay.Sec > late),
-      #determine the stop where there is the largest delay during the trip
-      max_delay_stop = row_number() == which.max(Delay.Sec)
+      # determine the single stop where there is the largest delay during the trip
+      max_delay_stop = row_number() == which.max(Delay.Sec),
+      # slice n_stops_max number of most delayed stops 
+      slice_max(Delay.Sec, n = n_stops_max),
+      # slice n_stops_min number of least delayed stops 
+      slice_min(Delay.Sec, n = n_stops_min)
      ) %>%
     ungroup()
-  }
+}
 
 #' Stop positions where the delay builds up the most
 #' 
@@ -204,12 +213,14 @@ intra_trip_delay <- function(data, early, late) {
 #' @return data frame, one row per route and stop position, with n_obs,
 #' mean_delay_gain, mean_delay,  prop_fail, and n_peak_here
 
-#Summarize: on average, which stops gain the most delay? 
-#We will use this information to determine at what points in a run additional 
-#buffer time would be most beneficial.
+# Summarize: on average, which stops gain the most delay? 
+# We will use this information to determine at what points in a run additional 
+# buffer time would be most beneficial.
+
 delay_hotspots <- function(intra_data) {
   intra_data %>%
-    #group by route, direction (outbound stop #3 and inbound stop #3 are different), and stop
+    #group by route, direction (outbound stop #3 and inbound stop #3 are 
+    # different), and stop
     group_by(Route, Direction, Stop.Sequence) %>%
     summarize(
       #calculate number of observations behind each average
