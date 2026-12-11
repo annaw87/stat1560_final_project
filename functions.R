@@ -156,7 +156,50 @@ delays_carried_over <- function(data, early, late, min_stops) {
     ungroup()
 
   return(trip_summary)
+}
+
+#' Most delayed and least delayed stops within a trip
+#' 
+#' @description slice the most and least delayed stops within a bus trip based 
+#' on Delay.Sec, can adjust the number of stops in each max or min slice
+#' 
+#' @param data dataframe, on-time RIPTA performance data (one row per stop)
+#' @param n_stops_max numeric, number of most delayed stops to slice 
+#' @param n_stops_min numeric, number of least delayed stops to slice 
+
+max_min_delayed_stops <- function(data, n_stops_max, n_stops_min) {
+  
+  # check that the dataframe is empty 
+  if (nrow(data) == 0) {
+    stop("Cannot calculate delay within trip - input dataframe is empty")
   }
+  
+  # check that n_stops_max and n_stops_min are non-negative and numeric
+  if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
+      || n_stops_min < 0 || n_stops_max < 0) {
+    stop ("n_stops_max and n_stops_min must be numeric and non-negative")
+  }
+  
+  arranged_data <- data %>%
+    # group data by individual trips to identify most and least delayed stops 
+    # in a single trip 
+    group_by(Date, Driver.ID, RunId, Route, Trip)
+  
+  most_delayed_stops <- arranged_data %>%
+    # slice n_stops_max number of most delayed stops
+    slice_max(order_by = Delay.Sec, n = n_stops_max) 
+  
+  least_delayed_stops <- arranged_data %>%
+    # slice n_stops_min number of least delayed stops
+    slice_min(order_by = Delay.Sec, n = n_stops_min)
+  
+  # combine the most and least delayed stops 
+  highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops)
+  
+  # return the most and least delayed stops 
+  return(highlighted_stops)
+  
+}
 
 #' Delay at each stop within a trip (intra-trip delay)
 #'
@@ -220,50 +263,6 @@ intra_trip_delay <- function(data, early, late) {
     ungroup()
   
   return(intra_data)
-}
-
-#' Most delayed and least delayed stops in trip
-#' 
-#' @description identify the most and least delayed stops within a trip 
-#' 
-#' @param data dataframe, on-time RIPTA performance data (one row per stop)
-#' @param n_stops_max numeric, number of most delayed stops to slice 
-#' @param n_stops_min numeric, number of least delayed stops to slice 
-
-max_min_delayed_stops <- function(data, n_stops_max, n_stops_min) {
-  
-  # check that the dataframe is empty 
-  if (nrow(data) == 0) {
-    stop("Cannot calculate delay within trip - input dataframe is empty")
-  }
-  
-  # check that n_stops_max and n_stops_min are non-negative and numeric
-  if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
-      || n_stops_min < 0 || n_stops_max < 0) {
-    stop ("n_stops_max and n_stops_min must be numeric and non-negative")
-  }
-  
-  arranged_data <- data %>%
-    # sort data in chronological order
-    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
-    # group data by individual trips to identify most and least delayed stops 
-    # in a single trip
-    group_by(Date, Driver.ID, RunId, Route, Trip)
-    
-    most_delayed_stops <- arranged_data %>%
-    # slice n_stops_max number of most delayed stops
-    slice_max(order_by = Delay.Sec, n = n_stops_max) 
-  
-  least_delayed_stops <- arranged_data %>%
-    # slice n_stops_min number of least delayed stops
-    slice_min(order_by = Delay.Sec, n = n_stops_min)
-  
-  # combine the most and least delayed stops 
-  highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops)
-  
-  # return the most and least delayed stops 
-  return(highlighted_stops)
-  
 }
   
 #' Stop positions where the delay builds up the most
