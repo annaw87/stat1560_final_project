@@ -51,7 +51,7 @@ expect_error(delays_carried_over(delay_char_df))
 small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                         "1/19/26", "1/19/26", "1/19/26",
                                         "1/20/26", "1/20/26", "1/20/26"),
-                                        format = "%m/%d/%Y",
+                                        format = "%m/%d/%y",
                                         tz = "America/New_York"), 
                        Driver.ID = c("DRV-000001",
                                                "DRV-000001",
@@ -87,7 +87,7 @@ small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                            "1/20/26 10:40:00 AM",
                            "1/20/26 10:55:00 AM",
                            "1/20/26 10:59:00 AM"),
-                           format = "%m/%d/%Y %H:%M:%S %p",
+                           format = "%m/%d/%y %H:%M:%S %p",
                            tz = "America/New_York"))
 
 # create tibble where no trips have any stops earlier than designated threshold
@@ -131,7 +131,7 @@ test_that("function returns expected outputs for n_early, n_late, and
 test_4_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                            "1/19/26", "1/19/26", "1/19/26",
                                            "1/20/26", "1/20/26", "1/20/26"),
-                                         format = "%m/%d/%Y",
+                                         format = "%m/%d/%y",
                                          tz = "America/New_York"), 
                        Driver.ID = c("DRV-000001",
                                      "DRV-000001",
@@ -167,7 +167,7 @@ test_4_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                            "1/20/26 10:40:00 AM",
                            "1/20/26 10:55:00 AM",
                            "1/20/26 10:59:00 AM"),
-                         format = "%m/%d/%Y %H:%M:%S %p",
+                         format = "%m/%d/%y %H:%M:%S %p",
                          tz = "America/New_York"))
 
 # create tibble where no trips have any stops earlier than designated threshold
@@ -242,14 +242,73 @@ test_that("expected and actual fail booleans are equal", {
   
   test_6_result <- intra_trip_delay(data = test_4_df,
                                     early = -60,
-                                    late = 300,
-                                    n_stops_max = 1,
-                                    n_stops_min = 1)
+                                    late = 300)
   
   expect_equal(test_6_result$fail, all_pass)
 })
 
-# test 7: delay_hotspots 
+# test 7: max_min_delayed_stops()
+# n_stops_max and n_stops_min do not accept negative inputs
+# given that n_stops_max and n_stops_min are negative, an error is expected 
+
+test_that("negative n_stops_max and n_stops_min params yield error", {
+  expect_error(max_min_delayed_stops(data = test_4_df, 
+                                     n_stops_max = -3,
+                                     n_stops_min = -2)) 
+})
+
+
+# test 8: max_min_delayed stops 
+# extract 1 most delayed and 1 least delayed stop from each trip 
+# return dataframe is arranged by Trip and increasing Delay.Sec
+
+test_that("max_min_delayed_stops output same as expected tibble", {
+  
+  # create expected tibble
+  # test_4_df is the input dataset
+  
+  # in trip 1, 1st stop least delayed (24 secs); 
+  # 2nd stop most delayed (280 secs)
+  # in trip 2, 1st stop least delayed (38 secs); 
+  # 2nd stop most delayed (55 secs)
+  # in trip 3, 1st stop least delayed (69 secs);
+  # 3rd stop most delayed (179 secs)
+  expected_8_tibble <- tibble(Date = as.POSIXct(c("2026-01-18", "2026-01-18",
+                                              "2026-01-19", "2026-01-19",
+                                              "2026-01-20", "2026-01-20"),
+                                            format = "%Y-%m-%d",
+                                            tz = "America/New_York"),
+                          Driver.ID = c("DRV-000001", "DRV-000001",
+                                        "DRV-098002", "DRV-098002",
+                                        "DRV-098004", "DRV-098004"),
+                          RunId = c(4020, 4020, 4030, 4030, 4040, 4040),
+                          Route = c("R", "R", 1, 1, 33, 33),
+                          Trip = c(1, 1, 2, 2, 3, 3),
+                          Stop.Sequence = c(1, 2, 1, 2, 1, 3),
+                          Delay.Sec = c(24, 280, 38, 55, 69, 179),
+                          Scheduled.Time = as.POSIXct(
+                            c("2026-01-18 7:36:00 AM",
+                              "2026-01-18 7:49:00 AM",
+                              "2026-01-19 10:32:00 AM",
+                              "2026-01-19 10:35:00 AM",
+                              "2026-01-20 10:40:00 AM",
+                              "2026-01-20 10:59:00 AM"),
+                            format = "%Y-%m-%d %H:%M:%S %p",
+                            tz = "America/New_York"))
+  
+  test_8_output <- max_min_delayed_stops(data = test_4_df, 
+                                     n_stops_max = 1, 
+                                     n_stops_min = 1)
+  
+  # expect that expected tibble is equal to the output tibble from the
+  # max_min_delayed_stops function 
+  expect_equal(test_8_output,
+              expected_8_tibble) 
+  
+})
+
+
+# delay_hotspots 
 
 # create larger dataframe to identify trends in delays and with direction 
 test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
@@ -258,7 +317,7 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                             "1/19/26", "1/19/26", "1/19/26",
                                             "1/20/26", "1/20/26", "1/20/26",
                                             "1/20/26", "1/20/26", "1/20/26"),
-                                                       format = "%m/%d/%Y",
+                                                       format = "%m/%d/%y",
                                                        tz = "America/New_York"), 
                                      Driver.ID = c("DRV-000001",
                                                    "DRV-000001",
@@ -284,9 +343,9 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                                4030, 4030, 4030,
                                                4040, 4040, 4040, 
                                                4040, 4040, 4040),
-                                     Route = c("R", "R", "R", 
-                                               1, 1, 1,
-                                               33, 33, 33),
+                                     Route = c("R", "R", "R", "R", "R", "R",
+                                               1, 1, 1, 1, 1, 1,
+                                               33, 33, 33, 33, 33, 33),
                         Direction = c(rep("Inbound", 6),
                                       rep("Inbound", 6),
                                       rep("Outbound", 6)),
@@ -327,7 +386,7 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                          "1/20/26 11:02:00 AM",
                                          "1/20/26 11:10:00 AM",
                                          "1/20/26 11:12:00 AM"),
-                                       format = "%m/%d/%Y %H:%M:%S %p",
+                                       format = "%m/%d/%y %H:%M:%S %p",
                                        tz = "America/New_York"))
 
 # param of delay_hotspots is output dataframe from intra_trip_delay function
@@ -335,7 +394,11 @@ test_7_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
 # save dataframe from intra_trip_delay function because this is the input
 # df to the delay_hotspots function 
 test_7_result <- intra_trip_delay(data = test_7_df, early = -60, late = 300, 
-                    n_stops_max = 2, n_stops_min = 2)
+                    n_stops_max = 1, n_stops_min = 1)
 
+test_7_result
+max_min_delayed_stops
+most_delayed_stops
+# run delay_hotspots function to identify delayed stops across all trips 
 delay_hotspots(test_7_result)
 
