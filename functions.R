@@ -20,26 +20,28 @@ library(dplyr)
 #' added time should go (buffer_location: "layover" or "running time" or "none")
 delays_carried_over <- function(data, early, late, min_stops) {
   
-  #0. Empty dataframe
+  #0. Check if dataframe is empty 
   if (nrow(data) == 0) {
     stop("Cannot calculate delays carried over - input dataframe is empty")
   }
   
   #check inputs
-  needed <- c("Date","Driver.ID","RunId","Route","Trip","Stop.Sequence",
-              "Delay.Sec","Scheduled.Time")
+  needed <- c("Date", "Driver.ID", "RunId", "Route", "Trip", "Stop.Sequence",
+              "Delay.Sec", "Scheduled.Time")
   if (!all(needed %in% names(data))) {
     stop("Data missing required columns")
   }
+  
   if (!is.numeric(data$Delay.Sec)) {
     stop("Delay.Sec must be numeric")
   }
+  
   if (!inherits(data$Scheduled.Time, "POSIXct")){
     stop("Scheduled.Time must be a date-time (use as.POSIXct first)")
   }
   
   #check thresholds
-  if (!is.numeric(early)||!is.numeric(late)||early >= late) {
+  if (!is.numeric(early) || !is.numeric(late) || early >= late) {
     stop("Early and late must be numbers; early < late")
   }
   if (!is.numeric(min_stops) || min_stops < 1) {
@@ -269,7 +271,7 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	  })
 	  
 	  #summarize results for the buffer amount
-		data.frame(
+		buffer_summary <- data.frame(
 		  #record additional buffer time tested
 			buffer_sec = buffer,
 			#calculate average proportion of on-time starts
@@ -283,7 +285,22 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 		})
 	#combine results for all of the buffer times
 	bind_rows(results)
+	
+	return(results,
+	       buffer_summary)
 }
 
-#ANNA THOUGHTS: 
-#We could add a function to look at applying buffers to specific trips (more targeted)
+# add a function to look at applying buffers to specific trips (more targeted)
+
+#' function to apply buffer time to a specific trip 
+#' 
+#' @description apply buffer time to particular trips 
+#' 
+#' @param buffer_summary dataframe from buffer time simulation 
+#' @return simulated dataframe with trip, buffer time addition
+
+apply_buffer_specific <- function(results, buffer_summary) {
+  
+  return(simulated)
+}
+
