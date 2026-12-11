@@ -180,6 +180,37 @@ delays_carried_over <- function(data, early, late, min_stops) {
 #' and info on the stop for which the delay is highest
 
 intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
+  
+  # check that input dataframe and numeric parameters meet function criteria
+  
+  # check if dataframe is empty 
+  if (nrow(data) == 0) {
+    stop("Cannot calculate delay within trip - input dataframe is empty")
+  }
+  
+  # check input columns are present 
+  needed <- c("Date", "Driver.ID", "RunId", "Route", "Trip", "Stop.Sequence",
+              "Delay.Sec")
+  if (!all(needed %in% names(data))) {
+    stop("Data missing required columns")
+  }
+  
+  # check Delay.Sec is numeric
+  if (!is.numeric(data$Delay.Sec)) {
+    stop("Delay.Sec must be numeric")
+  }
+  
+  # check early and late thresholds are numeric
+  if (!is.numeric(early) || !is.numeric(late)) {
+    stop("Early and late must be numbers")
+  }
+  
+  # check that n_stops_max and n_stops_min are non-negative and numeric
+  if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
+      || n_stops_min >= 0 || n_stops_max >= 0) {
+    stop ("n_stops_max and n_stops_min must be numeric and non-negative")
+  }
+
   intra_data <- data %>%
     # sort data in chronological order
     arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
@@ -207,10 +238,9 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
 
 #' Stop positions where the delay builds up the most
 #' 
-#' @description average the stop-level results across all trips to show 
-#' (for each route, direction, and stop position) 
-#' typical gains in delay, how late buses are, and how often arrivals are 
-#' early/late
+#' @description average the stop-level results across all trips/drivers/dates
+#' to show typical gains in delay, how late buses are, and how often arrivals 
+#' are early/late (for each route, direction, and stop position) 
 #' @param intra_data data frame, output of intra_trip_delay()
 #' 
 #' @return data frame, one row per route and stop position, with n_obs,
@@ -234,9 +264,9 @@ delay_hotspots <- function(intra_data) {
       mean_delay = mean(Delay.Sec, na.rm = TRUE), 
       #calculate proportion of stops that fail on-time threshold
       prop_fail = mean(fail, na.rm = TRUE), 
-      #count how many times the stop had the highest delay within an individual 
+      # count how many times the stop had the highest delay within an individual 
       # trip
-      #max_delay_stop is either TRUE (1) or FALSE (0)
+      # max_delay_stop is either TRUE (1) or FALSE (0)
       n_peak_here = sum(max_delay_stop, na.rm = TRUE),
       .groups = "drop"
     ) %>%
@@ -325,10 +355,10 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 #' 
 #' @description apply buffer time to particular trips 
 #' 
-#' @param buffer_summary dataframe from buffer time simulation 
+#' @param results dataframe output from delays_sim function
 #' @return simulated dataframe with trip, buffer time addition
 
-apply_buffer_specific <- function(results, buffer_summary) {
+apply_buffer_specific <- function(results) {
   
   return(simulated)
 }
