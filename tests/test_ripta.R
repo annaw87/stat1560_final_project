@@ -45,7 +45,7 @@ delay_char_tbl <- tbl(Driver.ID = c("DRV-000095",
 expect_error(delays_carried_over(delay_char_df))
 
 # test 3 for delays_carried_over function: 
-# evaluate expected output on a small dataframe 
+# evaluate expected output on a small dataset with known predicted values
 
 small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                         "1/19/26", "1/19/26", "1/19/26",
@@ -89,14 +89,7 @@ small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                            format = "%m/%d/%Y %H:%M",
                            tz = "America/New_York"))
 
-# run function
-
-delays_carried_over(data = small_df,
-                    early = -60,
-                    late = 300,
-                    min_stops = 2)
-
-# no trips have any stops earlier than designated threshold
+# create tibble where no trips have any stops earlier than designated threshold
 # trips 1 and 2 have 2 stops later than designated threshold 
 # buffer time should be allocated to the first 2 stops 
 
@@ -104,24 +97,29 @@ expected_df <- as_tibble(data.frame(n_early = as.integer(c(0, 0, 0)),
                           n_late = as.integer(c(2, 2, 0)),
                           allocate_buffer_time = c("YES", "YES", "NO")))
 
-small_df_test <- delays_carried_over(data = small_df,
-                                     early = -60, 
-                                     late = 300,
-                                     min_stops = 2)
-small_df_subset <- c("n_early", "n_late", "allocate_buffer_time")
-
 # test that function returns expected outputs for n_early, n_late, and 
 # allocate_buffer_time boolean value 
 test_that("function returns expected outputs for n_early, n_late, and 
-          allocate_buffer_time" {
-  
- 
+          allocate_buffer_time", {
             
-  )
-})
-
-expect_equal(small_df_test[, small_df_subset],
-             expected_df[, small_df_subset])
-  
-str(expected_df[, small_df_subset])
-str(small_df_test[, small_df_subset])
+            # run function 
+            small_df_test <- delays_carried_over(data = small_df,
+                                                 early = -60, 
+                                                 late = 300,
+                                                 min_stops = 2)
+            
+            # isolate subset of columns from output tibble: n_early, n_late,
+            # allocate_buffer_time 
+            small_df_subset <- c("n_early", "n_late", "allocate_buffer_time")
+            
+            small_df_test <- delays_carried_over(data = small_df,
+                                                 early = -60, 
+                                                 late = 300,
+                                                 min_stops = 2)
+            
+            # expect that expected tibble is equal to the output tibble from the
+            # delays_carried_over function 
+            expect_equal(small_df_test[, small_df_subset],
+                         expected_df[, small_df_subset]) 
+            }
+          )
