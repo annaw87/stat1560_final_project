@@ -46,6 +46,7 @@ expect_error(delays_carried_over(delay_char_df))
 
 # test 3 for delays_carried_over function: 
 # evaluate expected output on a small dataset with known predicted values
+# positive result: additional buffer time SHOULD be allocated 
 
 small_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
                                         "1/19/26", "1/19/26", "1/19/26",
@@ -124,4 +125,78 @@ test_that("function returns expected outputs for n_early, n_late, and
             }
           )
 
-# test 4: no trips qualify for extra buffer time 
+# test 4: delays_carried_over function
+# negative result: no trips qualify for extra buffer time
+
+test_4_df <- data.frame(Date = as.POSIXct(c("1/18/26", "1/18/26", "1/18/26",
+                                           "1/19/26", "1/19/26", "1/19/26",
+                                           "1/20/26", "1/20/26", "1/20/26"),
+                                         format = "%m/%d/%Y",
+                                         tz = "America/New_York"), 
+                       Driver.ID = c("DRV-000001",
+                                     "DRV-000001",
+                                     "DRV-000001",
+                                     "DRV-098002",
+                                     "DRV-098002",
+                                     "DRV-098002",
+                                     "DRV-098004",
+                                     "DRV-098004",
+                                     "DRV-098004"), 
+                       RunId = c(4020, 4020, 4020, 
+                                 4030, 4030, 4030,
+                                 4040, 4040, 4040),
+                       Route = c("R", "R", "R", 
+                                 1, 1, 1,
+                                 33, 33, 33), 
+                       Trip = c(1, 1, 1,
+                                2, 2, 2,
+                                3, 3, 3),
+                       Stop.Sequence = c(1, 2, 3,
+                                         1, 2, 3,
+                                         1, 2, 3),
+                       Delay.Sec = c(24, 280, 90,
+                                     38, 55, 40,
+                                     69, 140, 179),
+                       Scheduled.Time = as.POSIXct(
+                         c("1/18/26 7:36:00 AM",
+                           "1/18/26 7:49:00 AM",
+                           "1/18/26 7:53:00 AM",
+                           "1/19/26 10:32:00 AM",
+                           "1/19/26 10:35:00 AM",
+                           "1/19/26 10:39:00 AM",
+                           "1/20/26 10:40:00 AM",
+                           "1/20/26 10:55:00 AM",
+                           "1/20/26 10:59:00 AM"),
+                         format = "%m/%d/%Y %H:%M:%S %p",
+                         tz = "America/New_York"))
+
+# create tibble where no trips have any stops earlier than designated threshold
+# and no trips have any stops later than designated threshold
+# and no buffer time should be allocated to any trip
+
+test_4_expected_df <- as_tibble(data.frame(n_early = as.integer(c(0, 0, 0)),
+                                    n_late = as.integer(c(0, 0, 0)),
+                                    allocate_buffer_time = c("NO", "NO", "NO")))
+
+# test that function returns expected outputs for n_early, n_late, and 
+# allocate_buffer_time boolean value 
+test_that("function returns expected outputs for n_early, n_late, and 
+          allocate_buffer_time", {
+            
+            # run function 
+            negative_df_test <- delays_carried_over(data = test_4_df,
+                                                 early = -60, 
+                                                 late = 300,
+                                                 min_stops = 1)
+            
+            # isolate subset of columns from output tibble: n_early, n_late,
+            # allocate_buffer_time 
+            test_4_df_subset <- c("n_early", "n_late", "allocate_buffer_time")
+            
+            # expect that expected tibble is equal to the output tibble from the
+            # delays_carried_over function 
+            expect_equal(negative_df_test[, test_4_df_subset],
+                         test_4_expected_df[, test_4_df_subset]) 
+          }
+)
+
