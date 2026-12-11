@@ -194,7 +194,11 @@ max_min_delayed_stops <- function(data, n_stops_max, n_stops_min) {
     slice_min(order_by = Delay.Sec, n = n_stops_min)
   
   # combine the most and least delayed stops 
-  highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops)
+  highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops) %>%
+    # arrange output dataframe by trip and ascending delay times (least delayed
+    # to most delayed stops)
+    arrange(Trip, Delay.Sec) %>%
+    ungroup()
   
   # return the most and least delayed stops 
   return(highlighted_stops)
@@ -280,6 +284,18 @@ intra_trip_delay <- function(data, early, late) {
 # buffer time would be most beneficial.
 
 delay_hotspots <- function(intra_data) {
+  
+  # check dataframe is non-empty
+  if (nrow(intra_data) == 0) {
+    stop("Cannot find delay hotspots - input dataframe is empty")
+  }
+  
+  # check input columns are present
+  needed <- c("Route", "Direction", "Stop", "Delay.Sec")
+  if (!all(needed %in% names(intra_data))) {
+    stop("Data missing required columns")
+  }
+  
   intra_data %>%
     # group by route, direction (outbound stop #3 and inbound stop #3 are 
     # different), and stop
