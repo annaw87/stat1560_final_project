@@ -1,0 +1,54 @@
+---
+title: "STAT 1560: Code Review"
+author: Hannah Tang and Anna Wong
+format: pdf
+editor: visual
+---
+
+# Code Review and Professional Practice
+
+## Overview
+
+In this lab, you will carry out a formal code review of another student's or team's final project and respond to a review of your own. You will evaluate readability, documentation, testing, reproducibility, and correctness.
+
+You should bring a runnable project draft, which should include function documentation, checks, and any preliminary results. For teams, both students should participate in the review together and can submit a single lab document.
+
+## Part 1: Prepare for Review
+
+- Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
+- To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
+
+## Part 2: Review the Project
+
+Exchange projects with another group or student by sharing a link to your repository, your design document, your two questions, and access to your data. Remember that your data should not be pushed to your repository.
+
+- Download a copy of the other group's repository and read through the README, design document, and code.
+
+- Run the code and checks available to run.
+
+- Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
+
+| Area | Questions to consider |
+|------------------------------------|------------------------------------|
+| Readability | Are names, control flows, and function boundaries understandable? Where does repetition make changes harder? |
+| Design | Is it clear how functions relate to each other? Do the expected inputs and outputs make sense for the problem? |
+| Documentation | Do arguments, return values, assumptions, and run instructions match the implementation? |
+| Testing | Do checks have meaningful expected results? Are important edge cases and the complete workflow covered? |
+| Reproducibility | Can a new user run the reviewed version with documented data and settings? Are things like data settings, random seeds, and file paths handled in a clear manner? |
+| Approach | What is the stated research question? Does the approach directly answer this question? Do you have any suggestions for how to improve this approach? |
+
+## Part 3: Formal Review and Revision
+
+Prepare a formal review containing:
+
+1.  A short summary of the project's question and approach in your own words.
+2.  A brief assessment of each of the five review areas, including evidence from running or reading the code.
+3.  Response to the authors' two questions.
+4.  A few (2-3) strengths of the project.
+5.  A few (2-3) recommendations for improvement.
+
+Be as clear as you can be and provide support and concrete evidence for your identified strengths and recommendations. Use respectful, specific language and explain your reasoning.
+
+**Solution:**
+
+## 

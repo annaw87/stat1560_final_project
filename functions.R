@@ -306,8 +306,8 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	       buffer_summary)
 }
 
-# add a function to look at applying buffers to specific trips (more targeted)
-
+#' add a function to look at applying buffers to specific trips (more targeted)
+#'
 #' function to apply buffer time to a specific trip 
 #' 
 #' @description apply buffer time to particular trips 
