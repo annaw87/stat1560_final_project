@@ -155,7 +155,7 @@ delays_carried_over <- function(data, early, late, min_stops) {
     ) %>%
     ungroup()
 
-  trip_summary
+  return(trip_summary)
   }
 
 #' Delay at each stop within a trip (intra-trip delay)
@@ -180,7 +180,7 @@ delays_carried_over <- function(data, early, late, min_stops) {
 #' and info on the stop for which the delay is highest
 
 intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
-  data %>%
+  intra_data <- data %>%
     # sort data in chronological order
     arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
     # group data by individual trips because we want to compare each stop with 
@@ -200,7 +200,10 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
       slice_min(Delay.Sec, n = n_stops_min)
      ) %>%
     ungroup()
+  
+  return(intra_data)
 }
+
 
 #' Stop positions where the delay builds up the most
 #' 
@@ -211,7 +214,7 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
 #' @param intra_data data frame, output of intra_trip_delay()
 #' 
 #' @return data frame, one row per route and stop position, with n_obs,
-#' mean_delay_gain, mean_delay,  prop_fail, and n_peak_here
+#' mean_delay_gain, mean_delay, prop_fail, and n_peak_here
 
 # Summarize: on average, which stops gain the most delay? 
 # We will use this information to determine at what points in a run additional 
@@ -219,7 +222,7 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
 
 delay_hotspots <- function(intra_data) {
   intra_data %>%
-    #group by route, direction (outbound stop #3 and inbound stop #3 are 
+    # group by route, direction (outbound stop #3 and inbound stop #3 are 
     # different), and stop
     group_by(Route, Direction, Stop.Sequence) %>%
     summarize(
