@@ -170,16 +170,13 @@ delays_carried_over <- function(data, early, late, min_stops) {
 #' (ex. -60)
 #' @param late numeric, delay (sec) above which an arrival is too late 
 #' (ex. 300)
-#' @param n_stops_max numeric, number of most delayed stops to slice 
-#' @param n_stops_min numeric, number of least delayed stops to slice 
-#' 
 #' data, early, and late are the same params as delays_carried_over function
 #'
 #' @return data frame, one row per stop, with delay growth from stop to stop 
 #' (positive means delay gained and negative means delay recovered) 
 #' and info on the stop for which the delay is highest
 
-intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
+intra_trip_delay <- function(data, early, late) {
   
   # check that input dataframe and numeric parameters meet function criteria
   
@@ -204,33 +201,14 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
   if (!is.numeric(early) || !is.numeric(late)) {
     stop("Early and late must be numbers")
   }
-  
-  # check that n_stops_max and n_stops_min are non-negative and numeric
-  if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
-      || n_stops_min < 0 || n_stops_max < 0) {
-    stop ("n_stops_max and n_stops_min must be numeric and non-negative")
-  }
-
-  max_min_delayed_stops <- data %>%
-    # sort data in chronological order
-    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
-    # group data by individual trips because we want to compare each stop with 
-    # previous stop in same trip
-    group_by(Date, Driver.ID, RunId, Route, Trip) %>%
-    
-    # slice n_stops_max number of most delayed stops in each trip
-    slice_max(order_by = Delay.Sec, n = n_stops_max) 
-    # slice n_stops_min number of least delayed stops in each trip
-    slice_min(order_by = Delay.Sec, n = n_stops_min) 
     
     intra_data <- data %>%
       # sort data in chronological order
-    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+      arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
       # group data by individual trips because we want to compare each stop with 
       # previous stop in same trip
       group_by(Date, Driver.ID, RunId, Route, Trip) %>%
-    
-    mutate( 
+      mutate( 
       # calculate delay change between previous stop and current stop
       # delay gained would be positive; delay recovered would be negative
       delay_change_from_prev_stop = Delay.Sec - lag(Delay.Sec),
@@ -244,7 +222,50 @@ intra_trip_delay <- function(data, early, late, n_stops_max, n_stops_min) {
   return(intra_data)
 }
 
+#' Most delayed and least delayed stops in trip
+#' 
+#' @description identify the most and least delayed stops within a trip 
+#' 
+#' @param data dataframe, on-time RIPTA performance data (one row per stop)
+#' @param n_stops_max numeric, number of most delayed stops to slice 
+#' @param n_stops_min numeric, number of least delayed stops to slice 
 
+max_min_delayed_stops <- function(data, n_stops_max, n_stops_min) {
+  
+  # check that the dataframe is empty 
+  if (nrow(data) == 0) {
+    stop("Cannot calculate delay within trip - input dataframe is empty")
+  }
+  
+  # check that n_stops_max and n_stops_min are non-negative and numeric
+  if (!is.numeric(n_stops_max) || !is.numeric(n_stops_min) 
+      || n_stops_min < 0 || n_stops_max < 0) {
+    stop ("n_stops_max and n_stops_min must be numeric and non-negative")
+  }
+  
+  arranged_data <- data %>%
+    # sort data in chronological order
+    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+    # group data by individual trips to identify most and least delayed stops 
+    # in a single trip
+    group_by(Date, Driver.ID, RunId, Route, Trip)
+    
+    most_delayed_stops <- arranged_data %>%
+    # slice n_stops_max number of most delayed stops
+    slice_max(order_by = Delay.Sec, n = n_stops_max) 
+  
+  least_delayed_stops <- arranged_data %>%
+    # slice n_stops_min number of least delayed stops
+    slice_min(order_by = Delay.Sec, n = n_stops_min)
+  
+  # combine the most and least delayed stops 
+  highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops)
+  
+  # return the most and least delayed stops 
+  return(highlighted_stops)
+  
+}
+  
 #' Stop positions where the delay builds up the most
 #' 
 #' @description average the stop-level results across all trips/drivers/dates
@@ -368,6 +389,11 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 #' @return simulated dataframe with trip, buffer time addition
 
 apply_buffer_specific <- function(results) {
+  
+  # check necessary inputs are present 
+  
+  simulated <- results %>%
+    
   
   return(simulated)
 }
