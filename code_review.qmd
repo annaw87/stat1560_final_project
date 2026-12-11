@@ -1,6 +1,6 @@
 ---
 title: "STAT 1560: Code Review"
-author: [Your Name]
+author: Hannah Tang and Anna Wong
 format: pdf
 editor: visual
 ---
@@ -29,7 +29,7 @@ Exchange projects with another group or student by sharing a link to your reposi
 - Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
 
 | Area | Questions to consider |
-|----|----|
+|------------------------------------|------------------------------------|
 | Readability | Are names, control flows, and function boundaries understandable? Where does repetition make changes harder? |
 | Design | Is it clear how functions relate to each other? Do the expected inputs and outputs make sense for the problem? |
 | Documentation | Do arguments, return values, assumptions, and run instructions match the implementation? |
