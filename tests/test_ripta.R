@@ -200,3 +200,27 @@ test_that("function returns expected outputs for n_early, n_late, and
           }
 )
 
+# test 5: intra_trip_delay function 
+# params data, numeric early threshold, numeric late threshold 
+# return dataframe with numeric delay_change_from_prev_stop and logical fail 
+
+test_5_result <- intra_trip_delay(data = small_df,
+                 early = -60,
+                 late = 300)
+
+# create boolean vector of expected outcomes for fail column
+# stops 2 and 3 of trips 1 and 2 should fail the timeliness criterion 
+# fail should be TRUE
+
+# all other stops (1, 4, 7, 8, 9) meet the timeliness criterion and fail 
+# should be FALSE 
+expected_fail <- c(FALSE, TRUE, TRUE,
+                   FALSE, TRUE, TRUE,
+                   FALSE, FALSE, FALSE)
+
+# test that the expected boolean vector and the function output boolean column
+# are equal to each other 
+test_that("expected and actual fail booleans are equal", {
+  expect_equal(test_5_result$fail, expected_fail)
+  })
+
