@@ -61,5 +61,3 @@ Be as clear as you can be and provide support and concrete evidence for your ide
 **The goal of the project is to predict air quality index (AQI) and particulate matter (PM2.5). They were also interested in seeing AQI transitions, specifically elevated AQI episodes and predicting next-day AQI transitions. Regression modeling is used for air quality and particulate matter. Logistic regression is used in the AQI portion, whereas a multilinear regression approach is used in the PM2.5 component.**
 
 **I like that the data cleaning (i.e. EPA dataset standardization) is in a separate R file from the functions, since it is not necessary to repeatedly call this process. The code is also written succinctly and efficiently. It is also well-commented to provide context and information.** **One recommendation is compiling all of the functions (i.e. predict_aqi.R and predict_pm25.R) into a single script. Another suggestion is to spell out the abbreviation the first time it is used in an R script (i.e. CBSA in summarization.R).**
-
-## 

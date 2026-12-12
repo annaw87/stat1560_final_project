@@ -432,7 +432,7 @@ test_that("number of rows returned equals length of buffer_choices vector", {
   
   # number of output rows from delays_sim should be equal to 4
   # length of the buffer_choices vector 
-  expect_equal(length(test_10_output), 4) 
+  expect_equal(nrow(test_10_output), 4) 
   
 }) 
 
