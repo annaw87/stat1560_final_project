@@ -149,6 +149,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
       #determine where extra time should go for trips that are flagged
       buffer_location = case_when(
         allocate_buffer_time == "NO" ~ "none",
+        is.na(start_delay) ~ NA,
+        start_delay > late & row_number() == 1 ~ "departure",
         start_delay > late ~ "layover",
         TRUE ~ "running time"
       )
