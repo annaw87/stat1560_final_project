@@ -399,23 +399,54 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	bind_rows(results)
 }
 
-#' add a function to look at applying buffers to specific trips (more targeted)
-#'
-#' function to apply buffer time to a specific trip 
+#' Simulate adding buffer time at specific stops
 #' 
-#' @description apply buffer time to particular trips 
+#' @description adds buffer time to specific stop positions; each addition will lowed delay
+#' at that stop and every subsequent stop in the same trip.
 #' 
-#' @param results dataframe output from delays_sim function
-#' @return simulated dataframe with trip, buffer time addition
+#' @param intra_data data frame, output of intra_trip_delay()
+#' @param target_stops data frame containing columns route, direction, stop sequence, 
+#' with one row per stop
+#' @param buffer_sec numeric, how much time to add to each stop (in sec)
+#' @param early numeric, delay (sec) below which an arrival is too early (ex. -60)
+#' @param late numeric, delay (sec) above which an arrival is too late (ex. 300)
+#' 
+#' @return data frame with one row per stop, with buffer_added (total time added up to this stop), 
+#' adjusted_delay, on_time_before, on_time_after
 
-# apply_buffer_specific <- function(results) {
+simulate_stop_buffer <- function(intra_data, target_stops, buffer_sec, early, late) {
   
-  # check necessary inputs are present 
+  #check buffer_sec is single, non-negative number
+  if (!is.numeric(buffer_sec) || length(buffer_sec) != 1 || 
+      is.na(buffer_sec) || buffer_sec < 0) {
+    stop("buffer_sec must be single, non-negative number")
+  }
   
-  # simulated <- results %>%
-    
-  #  group_by(Trip)
-    
-  # return(simulated)
-# }
-
+  targets <- target_stops %>%
+    #keep one row for each route, direction, and stop position
+    distinct(Route, Direction, Stop.Sequence) %>%
+    #add column that has the amount of time to add to each stop
+    mutate(added = buffer_sec)
+  
+  intra_data %>%
+    #match the intra_data with route, direction, and stop
+    left_join(targets, by = c("Route", "Direction", "Stop.Sequence")) %>%
+    #arrange in time chronological order
+    arrange(Date, Driver.ID, RunId, Route, Trip, Stop.Sequence) %>%
+    #group each trip separately
+    group_by(Date, Driver.ID, RunId, Route, Trip) %>%
+    mutate(
+      #added is missing for every stop that is not a target
+      #keep a running total of added buffer time
+      buffer_added = cumsum(ifelse(is.na(added), 0, added)),
+      #Delay.Sec - buffer_added is the new delay
+      #pmin(Delay.Sec, early) is the lowest value allowed (the early cutoff or the 
+        #original delay if bus was earlier than that)
+      #pmax takes larger of these two values so that the result does not go below 
+        #the lowest value
+      adjusted_delay = pmax(Delay.Sec - buffer_added, pmin(Delay.Sec, early)), 
+      on_time_before = Delay.Sec >= early & Delay.Sec <= late, 
+      on_time_after = adjusted_delay >= early & adjusted_delay <= late) %>%
+    ungroup() %>%
+    select(-added)
+}
