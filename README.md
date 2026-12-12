@@ -56,6 +56,4 @@ Data are not included in this repository. Source: Rhode Island Public Transit Au
 To run the code, put the the data in `data/`.
 
 ## Student Contributions
-We worked together in developing our research question. We both contributed to debugging, creating the function flowchart, and the final presentation. 
-Anna: Anna wrote many functions and the analysis script. 
-Hannah: Hannah contributed to the max_min_delay_stops function and wrote the tests. 
+We worked together in developing our research questions and understanding the datasets. We both contributed to writing code, documenting, debugging, making the function flowchart, and the final presentation. Anna wrote most of the functions and the analysis script. Hannah created the max_min_delay_stops function, wrote the test script, and contributed to the README.md. 
