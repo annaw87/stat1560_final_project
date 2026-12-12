@@ -116,7 +116,7 @@ p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) +
 
 ggsave("results/carryover_scatter.png", p1)
 
-#3. intra_trip_delay function
+#3. intra_trip_delay function and max_min_delayed_stops function
 
 #want to determine how delays change between stops within each trip
 intra <- intra_trip_delay(otp, early = early, late = late)
@@ -157,6 +157,13 @@ p2 <- hotspots %>%
        color = "Direction")
 
 ggsave("results/intra_trip_delay.png", p2)
+
+
+#identify the 3 most delayed and 3 least delayed stops within each trip
+highlighted_stops <- max_min_delayed_stops(otp, n_stops_max = 3, n_stops_min = 3)
+
+write.csv(highlighted_stops, "results/highlighted_stops.csv", row.names = FALSE)
+
 
 #4. delays_sim function
 
