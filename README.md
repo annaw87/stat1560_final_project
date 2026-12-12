@@ -29,9 +29,18 @@ project/
 └── code_review.qmd
 ```
 
-
 ## Dependencies
-dplyr, hms, testthat, ggplot2 
+
+- dplyr
+- ggplot2
+- hms
+- testthat (for tests)
+
+This project uses `renv`. Install the recorded versions with:
+
+```r
+renv::restore()
+```
 
 ## Usage
 ```r
