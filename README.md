@@ -43,4 +43,4 @@ To run the code, put the the data in `data/`.
 ## Student Contributions
 We worked together in developing our research question. We both contributed to debugging, creating the function flowchart, and the final presentation. 
 Anna: Anna wrote many functions and the analysis script. 
-Hannah: I contributed to the max_min_delay_stops function and wrote the tests. 
+Hannah: Hannah contributed to the max_min_delay_stops function and wrote the tests. 
