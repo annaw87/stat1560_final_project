@@ -1,5 +1,11 @@
 # STAT 1560 Final Project - How Do Delays Carry Over Between and Within Trips?
 
+
+
+#MUST INCLUDE: A README file containing the purpose of the project, information about the structure of your files, and a short demo of how to use the code. Include instructions for running your checks and a brief explanation of what they verify. For group projects, also describe how you developed the overall design together and each student's contributions.
+
+
+
 ## Research Question
 How do delays carry over between consecutive Rhode Island Public Transportation Authority (RIPTA) bus trips within the same run? How much additional buffer time between trips, and at what points in a run, would be needed to absorb these delays and improve on-time performance? 
 We want to understand whether delays accumulate within individual trips and carry over between consecutive trips within the same run, affecting the on-time arrival of subsequent trips. We also seek to evaluate how much of these delays are already absorbed by existing scheduled buffer times and identify specific points within a run where additional buffer time would be most helpful. 
