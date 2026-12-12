@@ -2,7 +2,7 @@
 
 
 
-#MUST INCLUDE: A README file containing the purpose of the project, information about the structure of your files, and a short demo of how to use the code. Include instructions for running your checks and a brief explanation of what they verify. For group projects, also describe how you developed the overall design together and each student's contributions.
+#MUST INCLUDE: A README file containing the purpose of the project, information about the structure of your files, and a short demo of how to use the code. Include instructions for running your checks and a brief explanation of what they verify. For group projects, also describe how you developed the overall design together and each student's contributions. include library dependencies
 
 
 
