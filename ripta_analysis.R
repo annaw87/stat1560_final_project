@@ -158,14 +158,14 @@ p2 <- hotspots %>%
 
 ggsave("results/intra_trip_delay.png", p2)
 
-# filter to on time performance data
+# filter to on time performance data for a single route
 # the max_min_data function is able to run on full dataset as well,
 # the output csv file is just very large and overwhelms the push 
 max_min_data <- otp %>%
   filter(Route == 1)
 
-#identify the 3 most delayed and 3 least delayed stops within each trip
-highlighted_stops <- max_min_delayed_stops(max_min_data, n_stops_max = 1, n_stops_min = 1)
+#identify the 2 most delayed and 2 least delayed stops within each trip
+highlighted_stops <- max_min_delayed_stops(max_min_data, n_stops_max = 2, n_stops_min = 2)
 
 write.csv(highlighted_stops, "results/highlighted_stops.csv", row.names = FALSE)
 
