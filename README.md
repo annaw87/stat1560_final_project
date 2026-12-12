@@ -60,12 +60,20 @@ To run the code, put the the data in `data/`.
 ## Usage: Running the Tests
 
 Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. 
-When satisfied, run ripta_analysis.R to generate figures and tables. Figures and tables will populate in the /results folder. 
 
+- delays_carried_over() tracks how delays are carried over between consecutive trips
+- delays_sim() simulates different buffer time additions, determining how much time may improve on-time departures
+- intra_trip_delay() identifies how delays change within a trip and flags early/late arrivals
+- delay_hotspots() identifies stops on a particular route and direction where delays often build up
+- simulate_stop_buffer() tests how much additional buffer time at specific stops affects delays 
+- max_min_delayed_stops() identifies an adjustable amount of the most and least delayed stops 
+
+When satisfied, run ripta_analysis.R to generate figures and tables. Figures and tables will populate in the /results folder. 
 ```r
 source("R/functions.R")
 source("scripts/ripta_analysis.R")
 ```
+
 
 ## Instructions for Checks
 The test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
