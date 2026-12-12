@@ -1,3 +1,10 @@
+.Rhistory
+.RData
+.RDataTmp1
+.RDataTmp2
+.RDataTmp3
+.RDataTmp4
+.RDataTmp5
 .DS_Store
 /data/
 otp_simulated.csv

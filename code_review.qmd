@@ -17,13 +17,18 @@ You should bring a runnable project draft, which should include function documen
 
 -   Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
 
-    **Link to our GitHub:**
+    **Link to our GitHub:** <https://github.com/annaw87/stat1560_final_project>
 
-    **Commit:**
+    Link to their GitHub: <https://github.com/Skitty1238/STAT1560FinalProject>
+
+    Commit: [Merge branch 'main' of](https://github.com/Skitty1238/STAT1560FinalProject/commit/a478972fb30e96053787cb63a5ff520e894a858d "Merge branch 'main' of https://github.com/Skitty1238/STAT1560FinalProject") <https://github.com/Skitty1238/STAT1560FinalProject> 12/11/2026
 
 -   To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
 
-1.  **Do the purposes of each function make sense and does the function pipeline flow intuitively?**
+![](images/STAT1560 Flowchart.png)
+
+-   **Do the purposes of each function make sense?**
+-   **Does the function pipeline flow intuitively?**
 
 ## Part 2: Review the Project
 
