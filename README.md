@@ -17,6 +17,7 @@ How much additional buffer time between trips, and at what points in a run, woul
 ```
 project/
 ├── data/
+├── .gitignore
 ├── images/
 ├── R/
 │   ├── functions.R
