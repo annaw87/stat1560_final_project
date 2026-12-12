@@ -158,7 +158,7 @@ p2 <- hotspots %>%
 
 ggsave("results/intra_trip_delay.png", p2)
 
-# filter to on time performance data for a single route
+# filter to on time performance data for a single route: route 1 
 # the max_min_data function is able to run on full dataset as well,
 # the output csv file is just very large and overwhelms the push 
 max_min_data <- otp %>%
