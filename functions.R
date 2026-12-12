@@ -188,23 +188,25 @@ max_min_delayed_stops <- function(data, n_stops_max, n_stops_min) {
     group_by(Date, Driver.ID, RunId, Route, Trip)
   
   most_delayed_stops <- arranged_data %>%
-    # slice n_stops_max number of most delayed stops
+    # slice n_stops_max number of most delayed stops in every trip
     slice_max(order_by = Delay.Sec, n = n_stops_max) 
   
   least_delayed_stops <- arranged_data %>%
-    # slice n_stops_min number of least delayed stops
+    # slice n_stops_min number of least delayed stops in every trip
     slice_min(order_by = Delay.Sec, n = n_stops_min)
   
   # combine the most and least delayed stops 
   highlighted_stops <- rbind(most_delayed_stops, least_delayed_stops) %>%
-    # arrange output dataframe by trip and ascending delay times (least delayed
-    # to most delayed stops)
-    arrange(Trip, Delay.Sec) %>%
-    ungroup()
+    #remove grouping so that next steps treat this data as one table
+    ungroup() %>%
+    #drop stops that are picked by both slices
+    distinct() %>%
+    # arrange output dataframe by data, driver id, runid, route, trip, delay sec 
+    #(within a trip, go from least delayed to most delayed stops)
+    arrange(Date, Driver.ID, RunId, Route, Trip, Delay.Sec)
   
   # return the most and least delayed stops 
   return(highlighted_stops)
-  
 }
 
 #' Delay at each stop within a trip (intra-trip delay)
@@ -264,7 +266,7 @@ intra_trip_delay <- function(data, early, late) {
       # create true/false variable as an indicator of whether bus too early/late
       fail = (Delay.Sec < early | Delay.Sec > late),
       # determine the single stop where there is the largest delay during the trip
-      max_delay_stop = row_number() == which.max(Delay.Sec),
+      max_delay_stop = row_number() %in% which.max(Delay.Sec),
      ) %>%
     ungroup()
   
@@ -293,7 +295,8 @@ delay_hotspots <- function(intra_data) {
   }
   
   # check input columns are present
-  needed <- c("Route", "Direction", "Stop", "Delay.Sec")
+  needed <- c("Route", "Direction", "Stop.Sequence", "Delay.Sec", 
+              "delay_change_from_prev_stop","fail","max_delay_stop")
   if (!all(needed %in% names(intra_data))) {
     stop("Data missing required columns")
   }
