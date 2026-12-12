@@ -49,7 +49,9 @@ source("ripta_analysis.R")
 ```
 
 ## Instructions for Checks
-Test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
+The test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
+
+Tests verify the functions: delays_carried_over, delays_sim, intra_trip_delay, max_min_delayed_stops, delay_hotspots. Furthermore, there are positive and negative tests. Positive tests check if the function is returning the intended output on a small toy dataset. Negative tests check for an intended error due to an incorrect input. For example, a character vector passed to a parameter expecting a numeric input should yield an error. 
 
 ## Data
 Data are not included in this repository. Source: Rhode Island Public Transit Authority.
