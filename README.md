@@ -14,8 +14,6 @@ How much additional buffer time between trips, and at what points in a run, woul
 
 ## Structure
 
-## Project Structure
-
 ```
 project/
 ├── data/
