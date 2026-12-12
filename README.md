@@ -29,11 +29,36 @@ project/
 
 ## Dependencies
 
+The project uses the following R packages: tidyverse (dplyr, ggplot2), hms, testthat. 
+
+Install the packages once: 
+
 ```r
-install.packages(c("dplyr", "ggplot2", "hms", "testthat"))
+install.packages(c("tidyverse", "hms", "testthat"))
 ```
 
-## Usage
+## Data
+Data are not included in this repository. Source: Rhode Island Public Transit Authority.
+To run the code, put the the data in `data/`.
+
+| Column | Description |
+| :--- | ---: | 
+| `Date` | Date in YYYY-MM-DD format |
+| `Driver.ID` | Driver ID |
+| `Route` | Route | 
+| `Trip` | Trip | 
+| `RunId` | Numeric identifier of run | 
+| `Direction` | Inbound or outbound |
+| `Stop` | Four-letter stop abbreviation | 
+| `Stop.Sequence` | Numeric stop sequence | 
+| `Scheduled.Time` | Expected arrival time | 
+| `Actual.Arrival.Time` | Observed arrival time | 
+| `Delay.Sec` | Difference between expected and observed time in seconds | 
+| `Stop.Lat` | Latitude of stop | 
+| `Stop.Lng` | Longitude of stop | 
+
+## Usage: Running the Tests
+
 Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. 
 When satisfied, run ripta_analysis.R to generate figures and tables. Figures and tables will populate in the /results folder. 
 
@@ -46,10 +71,6 @@ source("scripts/ripta_analysis.R")
 The test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
 
 Tests verify the functions in functions.R: delays_carried_over, delays_sim, intra_trip_delay, max_min_delayed_stops, delay_hotspots. Furthermore, there are positive and negative tests. Positive tests check if the function is returning the intended output on a small toy dataset. Negative tests check for an intended error due to an incorrect input. For example, a character vector passed to a parameter expecting a numeric input should yield an error. 
-
-## Data
-Data are not included in this repository. Source: Rhode Island Public Transit Authority.
-To run the code, put the the data in `data/`.
 
 ## Student Contributions
 We worked together in developing our research questions and understanding the datasets. We both contributed to writing code, documenting, debugging, making the function flowchart, and the final presentation. Anna wrote most of the functions and the analysis script. Hannah created the max_min_delay_stops function, wrote the test script, and contributed to the README.md. 
