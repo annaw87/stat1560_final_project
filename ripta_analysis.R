@@ -4,7 +4,7 @@ library(dplyr)
 library(ggplot2)
 
 source("functions.R")
-set.seed(1560)
+set.seed(1560) 
 
 #1. LOAD DATA
 otp <- read.csv("data/otp_simulated.csv", stringsAsFactors = FALSE)
