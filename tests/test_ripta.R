@@ -8,7 +8,7 @@ library(dplyr)
 #' test 1 for delays_carried_over function: empty dataframe should return error
 
 # create mini empty on-time performance dataframe
-empty_tbl <- tibble(Date = as.POSIXct(character()), 
+empty_tibble <- tibble(Date = as.POSIXct(character()), 
                        Driver.ID = character(), 
                        RunID = numeric(),
                        Route = character(), 
@@ -23,7 +23,7 @@ empty_tbl <- tibble(Date = as.POSIXct(character()),
 
 test_that("empty input dataframe outputs correct error message", {
   # passes if the stop message is empty input dataframe 
-  expect_error(delays_carried_over(empty_tbl, 60, 120, 5), 
+  expect_error(delays_carried_over(empty_tibble, 60, 120, 5), 
                "Cannot calculate delays carried over - input dataframe is empty")
   })
 
@@ -33,7 +33,7 @@ test_that("empty input dataframe outputs correct error message", {
 
 # create dataframe where Delay.Sec is incorrectly stored as character type, not
 # numeric
-delay_char_tbl <- tbl(Driver.ID = c("DRV-000095",
+delay_char_tibble <- tibble(Driver.ID = c("DRV-000095",
                                     "DRV-000098",
                                     "DRV-000129"), 
                        RunID = c(6023, 4001, 4030),
@@ -43,7 +43,7 @@ delay_char_tbl <- tbl(Driver.ID = c("DRV-000095",
                        Delay.Sec = c("Five", "Nineteen", "Eighty"))
 
 # expect error in delays_carried_over function when data type is not compatible
-expect_error(delays_carried_over(delay_char_df))
+expect_error(delays_carried_over(delay_char_tibble))
 
 # test 3 for delays_carried_over function: 
 # evaluate expected output on a small dataset with known predicted values
@@ -103,17 +103,12 @@ expected_df <- as_tibble(data.frame(n_early = as.integer(c(0, 0, 0)),
 # allocate_buffer_time boolean value 
 test_that("function returns expected outputs for n_early, n_late, and 
           allocate_buffer_time", {
-            
-            # run function 
-            small_df_test <- delays_carried_over(data = small_df,
-                                                 early = -60, 
-                                                 late = 300,
-                                                 min_stops = 2)
-            
+
             # isolate subset of columns from output tibble: n_early, n_late,
             # allocate_buffer_time 
             small_df_subset <- c("n_early", "n_late", "allocate_buffer_time")
             
+            # run function
             small_df_test <- delays_carried_over(data = small_df,
                                                  early = -60, 
                                                  late = 300,
@@ -418,3 +413,28 @@ test_that("output tibble from delay_hotspots and written tibble are equal", {
                # mean_delay_gain and prop_fail, respectively
                tolerance = 0.01)
 }) 
+
+# test 10: delays_sim
+# params include dataframe, n_sims number of simulations, buffer_choices vector, 
+# sample_size, early, late, and threshold proportion 
+
+test_that("number of rows returned equals length of buffer_choices vector", {
+  
+  # run function 
+  test_10_df <- delays_carried_over(data = test_9_df,
+                                    early = -60, 
+                                    late = 300,
+                                    min_stops = 2)
+  
+  # store output of delays_sim function for 4 buffer choices 
+  test_10_output <- delays_sim(test_10_df, n_sims = 6, 
+                               buffer_choices = c(300, 600, 1000, 1500),
+                               sample_size = 10, early = -60, late = 300, 
+                               threshold = 0.75)
+  
+  # number of output rows from delays_sim should be equal to 4
+  # length of the buffer_choices vector 
+  expect_equal(length(test_10_output), 4) 
+  
+}) 
+
