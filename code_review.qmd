@@ -15,21 +15,28 @@ You should bring a runnable project draft, which should include function documen
 
 ## Part 1: Prepare for Review
 
-- Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
-- To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
+-   Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
+
+    **Link to our GitHub:**
+
+    **Commit:**
+
+-   To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
+
+1.  **Do the purposes of each function make sense and does the function pipeline flow intuitively?**
 
 ## Part 2: Review the Project
 
 Exchange projects with another group or student by sharing a link to your repository, your design document, your two questions, and access to your data. Remember that your data should not be pushed to your repository.
 
-- Download a copy of the other group's repository and read through the README, design document, and code.
+-   Download a copy of the other group's repository and read through the README, design document, and code.
 
-- Run the code and checks available to run.
+-   Run the code and checks available to run.
 
-- Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
+-   Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
 
 | Area | Questions to consider |
-|----|----|
+|------------------------------------|------------------------------------|
 | Readability | Are names, control flows, and function boundaries understandable? Where does repetition make changes harder? |
 | Design | Is it clear how functions relate to each other? Do the expected inputs and outputs make sense for the problem? |
 | Documentation | Do arguments, return values, assumptions, and run instructions match the implementation? |
@@ -50,5 +57,7 @@ Prepare a formal review containing:
 Be as clear as you can be and provide support and concrete evidence for your identified strengths and recommendations. Use respectful, specific language and explain your reasoning.
 
 **Solution:**
+
+**I like that the data cleaning (i.e. EPA dataset standardization) is in a separate R file from the functions, since it is not necessary to repeatedly call this process. The code is also written succinctly and efficiently. It is also well-commented to provide context and information.** **One recommendation is compiling all of the functions (i.e. predict_aqi.R and predict_pm25.R) into a single script.**
 
 ## 
