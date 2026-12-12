@@ -4,7 +4,9 @@
 
 # Project Title
 STAT 1560 Final Project - Rhode Island Public Transportation Authority (RIPTA) Bus Delays and Buffer Time
-Purpose: Evaluate delay patterns within and between RIPTA trips. Simulate buffer time additions to bus schedules. 
+
+# Purpose
+Evaluate delay patterns within and between RIPTA trips. Simulate buffer time additions to bus schedules. 
 
 ## Research Question
 How do delays carry over between consecutive Rhode Island Public Transportation Authority (RIPTA) bus trips within the same run? 
