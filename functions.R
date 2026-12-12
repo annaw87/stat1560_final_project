@@ -416,7 +416,11 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 
 simulate_stop_buffer <- function(intra_data, target_stops, buffer_sec, early, late) {
   
-  #checks
+  #check buffer_sec is single, non-negative number
+  if (!is.numeric(buffer_sec) || length(buffer_sec) != 1 || 
+      is.na(buffer_sec) || buffer_sec < 0) {
+    stop("buffer_sec must be single, non-negative number")
+  }
   
   targets <- target_stops %>%
     #keep one row for each route, direction, and stop position
