@@ -143,7 +143,8 @@ delays_carried_over <- function(data, early, late, min_stops) {
                               NA),
       # determine if lateness carries over into this trip
       # creates true/false variable
-      carried_over = previous_trip_end_delay > late & start_delay > late,
+      carried_over = ifelse(is.na(previous_trip_end_delay), NA, 
+                            previous_trip_end_delay > late & start_delay > late),
     
       #determine where extra time should go for trips that are flagged
       buffer_location = case_when(
