@@ -48,6 +48,9 @@ source("functions.R")
 source("ripta_analysis.R")
 ```
 
+## Instructions for Checks
+Test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
+
 ## Data
 Data are not included in this repository. Source: Rhode Island Public Transit Authority.
 To run the code, put the the data in `data/`.
