@@ -40,8 +40,8 @@ Load your on-time performance dataset into the data folder. Run functions.R in /
 When satisfied, run ripta_analysis.R to generate figures and tables. Figures and tables will populate in the /results folder. 
 
 ```r
-source("functions.R")
-source("ripta_analysis.R")
+source("R/functions.R")
+source("scripts/ripta_analysis.R")
 ```
 
 ## Instructions for Checks
