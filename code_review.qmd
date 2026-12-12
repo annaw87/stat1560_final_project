@@ -88,3 +88,9 @@ Be as clear as you can be and provide support and concrete evidence for your ide
 - **Approach:** The research question is not explicitly stated, though it seems that the project is asking how well next-day pollution can be predicted, as well as whether wind improves pm2.5 forecasts. The approach does directly answer this question. To improve this approach, it could be helpful to report performance separately for high PM2.5 days.
 
 **Response to Authors' Two Questions:**
+
+Do our functions make sense given our research questions? 
+1. Your code has functions to model the AQI. 
+
+Are our chosen evaluation metrics appropriate for assessing our prediction models given the nature of AQI and PMI2.5 data?
+2. I'd say that root mean squared error and mean absolute error are standard in evaluating regression models. Perhaps considering AIC/BIC or another complexity metric could be helpful in making sure that each of your predictors are truly adding value to the final model. 
