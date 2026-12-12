@@ -204,3 +204,34 @@ p3 <- ggplot(sim_results, aes(x = buffer_sec, y = mean_on_time)) +
        y = "Share of Trips That Start On Time")
 
 ggsave("results/buffer_simulation.png", p3)
+
+#5. simulate_stop_buffer function
+
+#looking at adding time to the top 3 hotspot stops with the most delay gained
+stop_targets <- top_hotspots %>%
+  filter(avg_delay_gained_sec > 0) %>%
+  head(n = 3)
+
+#keep only rows in intra whose route and direction are also in stop_targets
+affected <- intra %>%
+  semi_join(stop_targets, by = c("Route", "Direction")) 
+
+#run code inside for each amount of added time
+stop_results <- lapply(c(0,30,60,90,120), function (buffer_sec) {
+  simulate_stop_buffer(affected, stop_targets, buffer_sec, early, late) %>%
+    summarize(buffer_sec = buffer_sec, 
+              share_on_time = mean(on_time_after))
+}) %>%
+    bind_rows()
+  
+write.csv(stop_results, "results/stop_buffer_results.csv", row.names = FALSE)
+
+#create graph to display stop simulation results
+p4 <- ggplot(stop_results, aes(x = buffer_sec, y = share_on_time)) + 
+  geom_line() + 
+  geom_point() + 
+  labs(title = "On-Time Share of Arrivals vs. Time Added at Hotspot Stops", 
+       x = "Time Added at Target Stop (Sec)",
+       y = "Share of On-Time Arrivals")
+
+ggsave("results/stop_buffer_simulation.png", p4)
