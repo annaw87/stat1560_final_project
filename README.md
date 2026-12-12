@@ -43,7 +43,7 @@ renv::restore()
 ```
 
 ## Usage
-Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. Run ripta_analysis.R. 
+Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. When satisfied, run ripta_analysis.R to generate figures and tables. Images and results will populate in the /images and /results folders. 
 
 ```r
 source("functions.R")
