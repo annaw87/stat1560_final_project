@@ -8,8 +8,8 @@ STAT 1560 Final Project - Rhode Island Public Transit Authority (RIPTA) Bus Dela
 # Purpose
 Evaluate delay patterns within and between RIPTA trips. Simulate buffer time additions to bus schedules. 
 
-## Research Question
-How do delays carry over between consecutive Rhode Island Public Transportation Authority (RIPTA) bus trips within the same run? 
+## Research Questions
+How do delays carry over between consecutive Rhode Island Public Transit Authority (RIPTA) bus trips within the same run? 
 How much additional buffer time between trips, and at what points in a run, would be needed to absorb these delays and improve on-time performance? 
 
 ## Structure
@@ -36,7 +36,8 @@ install.packages(c("dplyr", "ggplot2", "hms", "testthat"))
 ```
 
 ## Usage
-Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. When satisfied, run ripta_analysis.R to generate figures and tables. Images and results will populate in the /images and /results folders. 
+Load your on-time performance dataset into the data folder. Run functions.R in /R. If desired, run test_ripta.R in /tests to check functions work as intended. 
+When satisfied, run ripta_analysis.R to generate figures and tables. Figures and tables will populate in the /results folder. 
 
 ```r
 source("functions.R")
@@ -46,7 +47,7 @@ source("ripta_analysis.R")
 ## Instructions for Checks
 The test script is located in the /tests folder. The test script contains sample dataframes and parameters, but these can be edited. 
 
-Tests verify the functions: delays_carried_over, delays_sim, intra_trip_delay, max_min_delayed_stops, delay_hotspots. Furthermore, there are positive and negative tests. Positive tests check if the function is returning the intended output on a small toy dataset. Negative tests check for an intended error due to an incorrect input. For example, a character vector passed to a parameter expecting a numeric input should yield an error. 
+Tests verify the functions in functions.R: delays_carried_over, delays_sim, intra_trip_delay, max_min_delayed_stops, delay_hotspots. Furthermore, there are positive and negative tests. Positive tests check if the function is returning the intended output on a small toy dataset. Negative tests check for an intended error due to an incorrect input. For example, a character vector passed to a parameter expecting a numeric input should yield an error. 
 
 ## Data
 Data are not included in this repository. Source: Rhode Island Public Transit Authority.
