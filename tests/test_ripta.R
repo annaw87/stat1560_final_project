@@ -205,9 +205,7 @@ test_that("function returns expected outputs for n_early, n_late, and
 
 test_5_result <- intra_trip_delay(data = small_df,
                  early = -60,
-                 late = 300,
-                 n_stops_max = 1,
-                 n_stops_min = 1)
+                 late = 300)
 
 # create boolean vector of expected outcomes for fail column
 # stops 2 and 3 of trips 1 and 2 should fail the timeliness criterion 

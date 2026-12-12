@@ -143,11 +143,10 @@ delays_carried_over <- function(data, early, late, min_stops) {
                               NA),
       # determine if lateness carries over into this trip
       # creates true/false variable
-      carried_over = previous_trip_end_delay > late & start_delay > late, 
-      
+      carried_over = previous_trip_end_delay > late & start_delay > late,
+    
       #determine where extra time should go for trips that are flagged
       buffer_location = case_when(
-        consider_time_table == "YES" ~ "decrease buffer time",
         allocate_buffer_time == "NO" ~ "none",
         start_delay > late ~ "layover",
         TRUE ~ "running time"
@@ -341,9 +340,11 @@ delay_hotspots <- function(intra_data) {
 
 delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
                        late, threshold) {
+  
   #keep trips that follow another trip in the same run
   eligible <- trip_summary %>%
     filter(!is.na(previous_trip_end_delay))
+  
   # identify starting delays of eligible trips
   start_delays <- eligible$start_delay
   
@@ -369,7 +370,7 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 	      #sampled - buffer is delay after additional buffer
 	      #pmin(sampled,0) is the floor for each trip (0 if trip late)
 	      #take maximum value of the two (ensures that a late trip falls to at most 0)
-	    adjusted <- pmax(sampled - buffer, pmin(sampled,0))
+	    adjusted <- pmax(sampled - buffer, pmin(sampled, 0))
 	    
 	    #determine share of sampled trips that are on time
 	    mean(adjusted >= early & adjusted <= late)
@@ -403,13 +404,14 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 #' @param results dataframe output from delays_sim function
 #' @return simulated dataframe with trip, buffer time addition
 
-apply_buffer_specific <- function(results) {
+# apply_buffer_specific <- function(results) {
   
   # check necessary inputs are present 
   
-  simulated <- results %>%
+  # simulated <- results %>%
     
-  
-  return(simulated)
-}
+  #  group_by(Trip)
+    
+  # return(simulated)
+# }
 
