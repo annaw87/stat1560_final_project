@@ -1,7 +1,5 @@
 # STAT 1560 Final Project - How Do Delays Carry Over Between and Within Trips?
 
-#MUST INCLUDE: A README file containing the purpose of the project, information about the structure of your files, and a short demo of how to use the code. Include instructions for running your checks and a brief explanation of what they verify. For group projects, also describe how you developed the overall design together and each student's contributions.
-
 # Project Title
 STAT 1560 Final Project - Rhode Island Public Transit Authority (RIPTA) Bus Delays and Buffer Time
 
