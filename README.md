@@ -17,10 +17,10 @@ How much additional buffer time between trips, and at what points in a run, woul
 ```
 project/
 ├── data/
-├── .gitignore
+├── .gitignore.R/
 ├── images/
 ├── R/
-│   ├── functions.R
+│   └── functions.R
 ├── scripts/
 │   └── ripta_analysis.R
 ├── tests/
@@ -31,15 +31,8 @@ project/
 
 ## Dependencies
 
-- dplyr
-- ggplot2
-- hms
-- testthat (for tests)
-
-This project uses `renv`. Install the recorded versions with:
-
 ```r
-renv::restore()
+install.packages(c("dplyr", "ggplot2", "hms", "testthat"))
 ```
 
 ## Usage
