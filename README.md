@@ -119,5 +119,17 @@ The test script is located in the /tests folder. The test script contains sample
 
 Tests verify the functions in functions.R: delays_carried_over, delays_sim, intra_trip_delay, max_min_delayed_stops, delay_hotspots. Furthermore, there are positive and negative tests. Positive tests check if the function is returning the intended output on a small toy dataset. Negative tests check for an intended error due to an incorrect input. For example, a character vector passed to a parameter expecting a numeric input should yield an error. 
 
+## Results and Recommendation
+
+We analyzed 337153 total trips. The median scheduled layover was 1080 seconds. The median change in delay across the layover was 11 seconds.
+
+Of these 337153 trips, 77683 (23%) were flagged as candidates for additional buffer time. We define candidacy for additional buffer time as 3 or more delayed stops. 299683 trips followed another trip in the same run.
+
+As observed in stop_buffer_simulation.png, there is a positive association between increased buffer time at hotspot stops and increased proportion of on-time arrivals.
+
+However, it is unreasonable to continuously add buffer time in the real world. Our goal is to select the minimum buffer time addition that allows the simulation to meet the on-time performance threshold. Per buffer_simulation.png, 75% of simulated trips began on time if approximately 30 seconds of buffer time are added. 
+
+The greatest delay hotspots include Route 68 Outbound Stop 2 (average gain in delay of 1253 seconds, n = 1791), Route 24 Inbound Stop 11 (average gain in delay of 625 seconds, n = 52), and Route 24 Inbound Stop 5 (average gain in delay of 520 seconds, n = 530). 
+
 ## Student Contributions
 We worked together in developing our research questions and understanding the datasets. We both contributed to writing code, documenting, debugging, making the function flowchart, and the final presentation. Anna wrote most of the functions and the analysis script. Hannah created the max_min_delay_stops function, wrote the test script, and contributed to the README.md. 
