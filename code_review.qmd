@@ -15,30 +15,30 @@ You should bring a runnable project draft, which should include function documen
 
 ## Part 1: Prepare for Review
 
-- Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
+-   Look through your Github repository and ensure that you have pushed your recent updates. Write down the GitHub repository and commit being reviewed here:
 
-  **Link to our GitHub:** <https://github.com/annaw87/stat1560_final_project>
+    **Link to our GitHub:** <https://github.com/annaw87/stat1560_final_project>
 
-  Link to their GitHub: <https://github.com/Skitty1238/STAT1560FinalProject>
+    Link to their GitHub: <https://github.com/Skitty1238/STAT1560FinalProject>
 
-  Commit: [Merge branch 'main' of](https://github.com/Skitty1238/STAT1560FinalProject/commit/a478972fb30e96053787cb63a5ff520e894a858d "Merge branch 'main' of https://github.com/Skitty1238/STAT1560FinalProject") <https://github.com/Skitty1238/STAT1560FinalProject> 12/11/2026
+    Commit: [Merge branch 'main' of](https://github.com/Skitty1238/STAT1560FinalProject/commit/a478972fb30e96053787cb63a5ff520e894a858d "Merge branch 'main' of https://github.com/Skitty1238/STAT1560FinalProject") <https://github.com/Skitty1238/STAT1560FinalProject> 12/11/2026
 
-- To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
+-   To the review, bring an input/output diagram and identify at least two questions on which you want feedback.
 
 ![](images/STAT1560%20Flowchart.png)
 
-- **Do the purposes of each function make sense?**
-- **Does the function pipeline flow intuitively?**
+-   **Do the purposes of each function make sense?**
+-   **Does the function pipeline flow intuitively?**
 
 ## Part 2: Review the Project
 
 Exchange projects with another group or student by sharing a link to your repository, your design document, your two questions, and access to your data. Remember that your data should not be pushed to your repository.
 
-- Download a copy of the other group's repository and read through the README, design document, and code.
+-   Download a copy of the other group's repository and read through the README, design document, and code.
 
-- Run the code and checks available to run.
+-   Run the code and checks available to run.
 
-- Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
+-   Write down any missing steps, unclear documentation, failed checks, and error messages along with any questions you have for the other group.
 
 | Area | Questions to consider |
 |----|----|
@@ -69,23 +69,23 @@ Be as clear as you can be and provide support and concrete evidence for your ide
 
 **Brief Assessment of the Review Areas**
 
-- **Readability:** Names, like prev_pm25, pm25_tomorrow, and filter_wind_data, are understandable.
+-   **Readability:** Names, like prev_pm25, pm25_tomorrow, and filter_wind_data, are understandable.
 
-  - Repetition makes changes harder when different parts of the code are meant to do the same thing, but are written in different ways. For example, in the data_cleaning_aqi.R file, line 118 reads, "elevated = aqi \> 50" while in the summarization.R file, line 59 reads, "identify_episodes \<- function(data, threshold = 50) {..." . If this threshold were to be changed, the user would have to change both of these lines.
+    -   Repetition makes changes harder when different parts of the code are meant to do the same thing, but are written in different ways. For example, in the data_cleaning_aqi.R file, line 118 reads, "elevated = aqi \> 50" while in the summarization.R file, line 59 reads, "identify_episodes \<- function(data, threshold = 50) {..." . If this threshold were to be changed, the user would have to change both of these lines.
 
-- **Design:** The pipeline, inputs, and outputs make sense. However, there is no README currently, so it is not obvious how the functions flow. A README would be very helpful in this case.
+-   **Design:** The pipeline, inputs, and outputs make sense. However, there is no README currently, so it is not obvious how the functions flow. A README would be very helpful in this case.
 
-  - For example, prepare_prediction_data \<- function(data) {... is clear.
+    -   For example, prepare_prediction_data \<- function(data) {... is clear.
 
-- **Documentation:** Arguments, return values, assumptions, and run instructions match the implementation.
+-   **Documentation:** Arguments, return values, assumptions, and run instructions match the implementation.
 
-  - For example, within the summarization.R file, the assumption is stated, "assumes one observation per CBSA per date" (line 49).
+    -   For example, within the summarization.R file, the assumption is stated, "assumes one observation per CBSA per date" (line 49).
 
-- **Testing:** There are no tests currently, though there is one stopifnot() check. It would be helpful to have more tests to test edge cases in this case.
+-   **Testing:** There are no tests currently, though there is one stopifnot() check. It would be helpful to have more tests to test edge cases in this case.
 
-- **Reproducibility:** A new user can reliably run the reviewed version, since data sources are documented within the repository.
+-   **Reproducibility:** A new user can reliably run the reviewed version, since data sources are documented within the repository.
 
-- **Approach:** The research question is not explicitly stated, though it seems that the project is asking how well next-day pollution can be predicted, as well as whether wind improves pm2.5 forecasts. The approach does directly answer this question. To improve this approach, it could be helpful to report performance separately for high PM2.5 days.
+-   **Approach:** The research question is not explicitly stated, though it seems that the project is asking how well next-day pollution can be predicted, as well as whether wind improves pm2.5 forecasts. The approach does directly answer this question. To improve this approach, it could be helpful to report performance separately for high PM2.5 days.
 
 **Response to Authors' Two Questions:**
 
