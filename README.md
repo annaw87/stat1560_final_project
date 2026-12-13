@@ -17,10 +17,8 @@ project/
 ├── data/
 ├── .gitignore.R/
 ├── images/
-├── R/
-│   └── functions.R
-├── scripts/
-│   └── ripta_analysis.R
+├── functions.R
+├── ripta_analysis.R
 ├── tests/
 │   └── test_ripta.R
 └── README.md
