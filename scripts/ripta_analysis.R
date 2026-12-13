@@ -116,7 +116,7 @@ p1 <- ggplot(following, aes(x = previous_trip_end_delay, y = start_delay)) +
 
 ggsave("results/carryover_scatter.png", p1)
 
-#3. intra_trip_delay function and max_min_delayed_stops function
+#3. intra_trip_delay function, delay_hotspots function, and max_min_delayed_stops function
 
 #want to determine how delays change between stops within each trip
 intra <- intra_trip_delay(otp, early = early, late = late)
