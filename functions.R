@@ -401,7 +401,7 @@ delays_sim <- function(trip_summary, n_sims, buffer_choices, sample_size, early,
 
 #' Simulate adding buffer time at specific stops
 #' 
-#' @description adds buffer time to specific stop positions; each addition will lowed delay
+#' @description adds buffer time to specific stop positions; each addition will lower delay
 #' at that stop and every subsequent stop in the same trip.
 #' 
 #' @param intra_data data frame, output of intra_trip_delay()
